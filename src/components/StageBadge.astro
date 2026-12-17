@@ -3,18 +3,19 @@ import { getLocale, ui } from "../i18n";
 
 interface Props {
   stage: "live" | "in-development" | "prototype" | "offline";
+  class?: string;
 }
-const { stage } = Astro.props;
+const { stage, class: className } = Astro.props;
 const label = ui[getLocale(Astro.url)].stage[stage];
 const dot = {
-  live: "bg-[#4ade80]",
-  "in-development": "bg-[#fbbf24]",
-  prototype: "bg-[#93c5fd]",
-  offline: "bg-p_text/60",
+  live: "bg-success-dot",
+  "in-development": "bg-warning-dot",
+  prototype: "bg-accent",
+  offline: "bg-ink-3/60",
 }[stage];
 ---
 
-<span class="inline-flex w-fit items-center gap-1.5 rounded-full border border-border_sm px-2.5 py-0.5 font-theme text-[11px] text-action_text">
+<span class:list={["inline-flex w-fit items-center gap-1.5 rounded-full border border-line bg-white px-2.5 py-0.5 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.06em] text-ink-2", className]}>
   <span class:list={["h-1.5 w-1.5 rounded-full", dot]} aria-hidden="true"></span>
   {label}
 </span>

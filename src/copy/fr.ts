@@ -1,209 +1,305 @@
 import type { Copy } from "./en";
 
-/** French UI copy. Typed against the English object: every key is required. */
+/**
+ * French UI copy. Typed against the English object: every key is required.
+ * Links to English-only pages (agencies, founders, service pages, resume)
+ * say so, e.g. "(EN)".
+ */
 export const fr: Copy = {
   skip: "Aller au contenu",
   langSwitch: { label: "EN", aria: "English version" },
+  home: "Accueil",
+
+  // Header and footer pass these through localizePath(), so keep EN base paths.
   nav: [
-    { label: "Projets", href: "/fr/projects/" },
-    { label: "Services", href: "/fr/services/" },
-    { label: "À propos", href: "/fr/about/" },
+    { label: "Projets", href: "/projects/" },
+    { label: "Services", href: "/services/" },
+    { label: "Agences", href: "/agencies/" },
+    { label: "À propos", href: "/about/" },
+    { label: "CV", href: "/resume/" },
+    { label: "Contact", href: "/contact/" },
   ],
-  navCta: "Contact",
-  navResume: "CV",
+  header: {
+    book: "Réserver un appel",
+    bookShort: "Rendez-vous",
+    menu: "Menu",
+    close: "Fermer",
+    navLabel: "Principale",
+    message: "Envoyer un message",
+  },
   contactHref: "/fr/contact/",
   resumeHref: "/resume/",
 
   meta: {
     home: {
-      title: "Lead technique et développeur full-stack senior",
+      title: "Ingénieur full-stack senior Laravel et Next.js",
       description:
-        "Lead technique et développeur full-stack senior, 9+ ans en Laravel, Next.js et Node. Je dirige une plateforme de billetterie multi-marques. À distance, Maroc.",
+        "Ingénieur full-stack senior et lead technique (Laravel, Next.js, Node.js) : reprise d'applications, renfort d'agences, SaaS et checkouts, depuis le Maroc.",
     },
     services: {
-      title: "Consultant Laravel & Next.js, lead technique freelance",
+      title: "Services de développement Laravel et Next.js",
       description:
-        "Consultant senior Laravel et Next.js pour fondateurs SaaS et agences : audit d'architecture, paiements, stabilisation de la production, lead technique.",
+        "Développement Laravel et Next.js, reprise d'applications, maintenance, audits de checkout et de performance, et lead technique à temps partiel.",
     },
     about: {
-      title: "À propos : lead technique et développeur full-stack senior",
+      title: "À propos : ingénieur full-stack senior et lead technique",
       description:
-        "Hassan Tahrioui, lead technique et développeur full-stack senior basé au Maroc : 9+ ans de plateformes commerciales en Laravel, Next.js et Node.",
+        "Hassan Tahrioui, ingénieur full-stack senior et lead technique au Maroc : 9+ ans de logiciels commerciaux, à la tête du développement de marques e-commerce européennes.",
     },
     contact: {
-      title: "Contact : missions de conseil et postes seniors",
+      title: "Contact : parler d'un projet ou réserver un appel",
       description:
-        "Contactez Hassan Tahrioui pour une mission de conseil ou un poste d'ingénieur senior ou lead. Réservez un appel de 30 minutes ou envoyez un message.",
+        "Parlez-moi de votre projet, du backlog de votre agence ou d'un poste senior : message, appel de 30 minutes, e-mail, WhatsApp ou LinkedIn.",
     },
     projects: {
       title: "Projets et études de cas",
       description:
-        "Études de cas : une plateforme de billetterie multi-marques, Tracefox (SaaS de test de checkout) et d'autres, avec le rôle, les choix et les compromis.",
+        "Études de cas avec contexte, rôle, architecture et compromis : une billetterie multi-marques que je dirige, Tracefox (SaaS construit seul) et OpenMatch.",
     },
   },
 
+  /* ── Accueil ──────────────────────────────────────────────── */
   hero: {
-    eyebrow: "Lead technique · Développeur full-stack senior",
-    h1: "Je dirige et je construis des plateformes web critiques pour le chiffre d'affaires, de l'architecture à la production.",
-    leadHtml: `Je suis Hassan Tahrioui. Depuis plus de 9 ans, je construis et j'exploite des logiciels commerciaux avec <span class="text-head_text">Laravel, Next.js et Node</span>. Aujourd'hui, je dirige le développement d'un groupe de marques de billetterie et de voyages football : plateformes partagées, checkout et paiements, SEO multilingue, intégrations et l'infrastructure qui fait tourner l'ensemble. Je prends les décisions techniques, je coordonne les développeurs et je reste dans le code.`,
-    ctaPrimary: "Réserver un appel",
-    ctaSecondary: "Lire les études de cas",
-    platforms: "Plateformes que je dirige ou que j'ai construites",
-    glance: {
-      heading: "En bref",
-      rows: [
-        { label: "Actuellement", value: "Lead développeur full-stack", sub: "Groupe VisitFootball · depuis 2021" },
-        { label: "Aussi", value: "Fondateur et développeur unique", sub: "Tracefox · depuis 2025" },
-        { label: "Expérience", value: "9+ ans", sub: "Laravel, Next.js, Node, PostgreSQL" },
-        { label: "Basé au", value: "Maroc, à distance", sub: "Avec des équipes européennes (CET)" },
+    h1: "Ingénieur full-stack senior pour les logiciels dont votre activité dépend.",
+    lead: "Je reprends des applications Laravel, Next.js et Node.js existantes, j'apporte une capacité senior aux équipes d'agence, je corrige les problèmes de checkout et de paiement, et je prends les décisions techniques.",
+    sub: "Depuis 2021, je dirige le développement des quatre marques de billetterie et de voyages du groupe VisitFootball, avec des équipes néerlandaises et européennes. Je construis aussi mes propres produits, dont Tracefox.",
+    ctaPrimary: "Parler d'un projet",
+    ctaSecondary: "Voir mes projets",
+    facts: ["Basé au Maroc", "À distance, partout", "Horaires européens", "Consultant indépendant"],
+    shots: {
+      visitfootball: { label: "VisitFootball", sub: "Lead developer depuis 2021" },
+      tracefox: { label: "Tracefox", sub: "Fondateur, construit seul" },
+    },
+    router: {
+      label: "Par où commencer",
+      items: [
+        { label: "Je dirige une agence", href: "/agencies/" },
+        { label: "Je fonde un SaaS", href: "/for-founders/" },
+        { label: "Mon app Laravel a besoin d'aide", href: "/laravel-rescue/" },
+        { label: "Je recrute", href: "/resume/" },
       ],
-      resume: "Voir le CV (EN)",
-      pdf: "Télécharger le PDF",
     },
   },
 
-  ownership: {
-    heading: "Ce dont je prends la responsabilité",
-    sub: "Les parties d'un produit où une erreur coûte de l'argent ou de la confiance. C'est mon travail de chaque semaine, pas une liste de technologies.",
+  proof: {
+    heading: "Plateformes que je dirige ou que j'ai construites",
+    groups: [
+      {
+        label: "Groupe VisitFootball : je dirige le développement",
+        names: ["VisitFootball", "Voetbaltrips", "Voetbaltickets.nl", "TrustedSeats"],
+        href: "/projects/visitfootball/",
+      },
+      { label: "Mon propre SaaS, construit seul", names: ["Tracefox"], href: "/projects/tracefox/" },
+    ],
+    stats: [
+      { value: "9+ ans", label: "à construire des logiciels web commerciaux" },
+      { value: "4 marques", label: "dans le groupe dont je dirige le développement" },
+      { value: "Depuis 2021", label: "avec des équipes néerlandaises et européennes" },
+      { value: "100 %", label: "de Job Success Score sur Upwork" },
+    ],
+  },
+
+  help: {
+    eyebrow: "Services",
+    heading: "Là où je peux aider",
+    sub: "La plupart de mes missions commencent par un problème précis. Voici ceux pour lesquels on fait le plus souvent appel à moi.",
+    all: "Tous les services",
     items: [
       {
-        icon: "layers",
-        title: "Architecture et direction technique",
-        body: "Modèles de données, découpage des services et les compromis qui vont avec : plateformes multi-marques partagées, contenu multilingue, et des décisions avec lesquelles une équipe peut encore vivre dans deux ans.",
-      },
-      {
-        icon: "cart",
-        title: "Checkout, paiements et intégrations",
-        body: "Des parcours critiques pour le chiffre d'affaires, construits pour être justes : prestataires de paiement et webhooks, API partenaires, workflows de commande et l'automatisation autour.",
-      },
-      {
-        icon: "server",
-        title: "Production et infrastructure",
-        body: "Déploiements, PostgreSQL et Redis, Nginx, Cloudflare et jobs en arrière-plan. Quand la production casse, je trouve pourquoi et je corrige.",
+        icon: "lifebuoy",
+        title: "Applications existantes",
+        body: "Reprendre des applications Laravel, Next.js et Node.js existantes : comprendre ce qui est là, corriger ce qui est cassé et livrer de nouvelles fonctionnalités sans casser le reste.",
+        signals: ["Le développeur précédent est parti", "Les mêmes bugs reviennent", "Personne ne veut toucher au code"],
+        links: [
+          { label: "Reprise Laravel (EN)", href: "/laravel-rescue/" },
+          { label: "Maintenance (EN)", href: "/website-maintenance/" },
+        ],
       },
       {
         icon: "users",
-        title: "Équipe et livraison",
-        body: "Le workflow de release du développement au staging puis à la production, la revue de code, la coordination des développeurs, et la traduction des besoins produit, opérations et SEO en logiciel livré.",
+        title: "Renfort pour les agences",
+        body: "Une capacité de développement senior pour les agences face aux échéances clients, à un backlog qui grossit ou à des intégrations que l'équipe n'a jamais faites. En marque blanche si besoin.",
+        signals: ["Trop de projets, pas assez de développeurs", "Une intégration client complexe", "La maintenance mange le temps des seniors"],
+        links: [{ label: "Travailler avec les agences (EN)", href: "/agencies/" }],
+      },
+      {
+        icon: "rocket",
+        title: "Développement SaaS",
+        body: "Architecture, abonnements, tableaux de bord, intégrations, déploiement et amélioration continue après le lancement. J'ai construit et j'exploite le mien.",
+        links: [{ label: "Pour les fondateurs SaaS (EN)", href: "/for-founders/" }],
+      },
+      {
+        icon: "cart",
+        title: "E-commerce et paiements",
+        body: "Parcours de checkout, prestataires de paiement, webhooks, workflows de commande, et l'enquête quand des transactions disparaissent.",
+        links: [{ label: "Audit de checkout (EN)", href: "/checkout-audit/" }],
+      },
+      {
+        icon: "server",
+        title: "Problèmes en production",
+        body: "Pages lentes, problèmes de base de données, déploiements qui échouent, workers bloqués. Je trouve la cause, je corrige et je réduis le risque que ça recommence.",
+        links: [{ label: "Performance Next.js (EN)", href: "/nextjs-performance/" }],
+      },
+      {
+        icon: "compass",
+        title: "Lead technique",
+        body: "Revues d'architecture, planification technique, revue de code, processus de release et coordination des développeurs.",
+        links: [{ label: "Lead technique à temps partiel (EN)", href: "/fractional-technical-lead/" }],
       },
     ],
   },
 
-  experience: {
-    heading: "Parcours",
-    sub: "Plus de 9 ans à construire des logiciels commerciaux ; depuis 2021, je dirige le développement de plateformes en production.",
-    earlier: "Avant",
-    earlierRole: "Développeur full-stack chez",
-    cta: "CV complet (EN)",
-    pdf: "Télécharger le PDF",
-    secondary: "En savoir plus",
-  },
-
   work: {
-    heading: "Projets choisis",
-    sub: "Une plateforme commerciale en production, mon propre SaaS et une plateforme d'emploi à deux faces. Chaque étude de cas présente le problème, mon rôle, les choix et les compromis.",
+    eyebrow: "Projets choisis",
+    heading: "Des produits que j'ai dirigés et construits",
+    sub: "Une plateforme d'équipe que je dirige, un SaaS construit seul et un produit développé pour un employeur. Chaque étude de cas présente le problème, mon rôle et les compromis.",
+    problem: "Le problème",
+    delivered: "Ce que j'ai fait",
+    outcome: "Résultat",
     all: "Tous les projets",
   },
 
-  paths: {
+  agencies: {
+    eyebrow: "Pour les agences web",
+    heading: "Besoin d'un développeur senior de plus dans votre équipe ?",
+    body: "J'accompagne des agences qui ont besoin d'un renfort expérimenté pour leurs projets clients, leurs applications existantes et la maintenance. Je m'intègre à votre façon de travailler, je communique avec votre équipe et je prends la responsabilité de la livraison.",
+    points: [
+      "Collaboration en marque blanche, sous le nom de votre agence",
+      "Une capacité continue, réservée chaque mois",
+      "Maintenance de bases de code clients existantes",
+      "Recouvrement complet avec les horaires européens",
+      "Flexible : d'un ticket à un partenariat sur la durée",
+      "Contact direct avec le développeur qui fait le travail",
+    ],
+    cta: "Partenariats agences (EN)",
+    secondary: "Démarrer la conversation",
+  },
+
+  engagements: {
+    eyebrow: "Collaboration",
     heading: "Comment travailler ensemble",
-    employer: {
-      kicker: "Pour les responsables techniques",
-      title: "Vous recrutez un ingénieur senior ou lead",
-      body: "Je suis ouvert au bon poste sur le long terme dans une équipe produit remote-first : développeur full-stack senior, lead technique ou founding engineer. Je suis basé au Maroc, je travaille sur les horaires européens, avec un recouvrement pour les équipes de la côte Est américaine.",
-      cta: "Voir le CV",
-      secondary: "Parcours",
-      secondaryHref: "/fr/about/#experience",
-    },
-    client: {
-      kicker: "Pour les fondateurs et les agences",
-      title: "Besoin d'un partenaire technique pour votre produit",
-      body: "Pour les fondateurs SaaS, les éditeurs et les agences qui font tourner des applications Laravel ou Next.js sérieuses : audits d'architecture, paiements et intégrations, stabilisation de la production ou lead technique dans la durée.",
-      cta: "Voir les services",
-      secondary: "Réserver un appel",
-    },
+    sub: "Quatre façons de commencer, selon votre besoin. Chaque collaboration démarre par une courte conversation.",
+    bestFor: "Idéal pour",
+    pricingNote:
+      "Les projets et les audits sont chiffrés au forfait une fois le périmètre clair. Le travail continu est facturé chaque mois pour la capacité réservée.",
   },
 
   reviews: {
-    heading: "Retours clients",
-    subBefore: "Avis (en anglais) de missions freelance antérieures sur mon",
-    subLink: "profil Upwork",
+    eyebrow: "Retours clients",
+    heading: "Ce qu'en disent les clients",
+    subBefore: "Avis (en anglais) de missions freelance sur",
+    subLink: "Upwork",
     subAfter: ", où j'affiche un Job Success Score de 100 %.",
+    verified: "Avis vérifié sur Upwork",
+  },
+
+  aboutPreview: {
+    eyebrow: "À propos",
+    heading: "Quelques mots sur moi",
+    paragraphs: [
+      "Je suis un développeur full-stack devenu lead technique. J'ai commencé par des sites e-commerce, un ERP et des sites clients, surtout en Laravel et Vue. Depuis 2021, je dirige le développement d'un groupe de marques de billetterie et de voyages football, à distance, avec des collègues néerlandais et européens du produit, des opérations, du design et du SEO.",
+      "J'aime prendre les choses en charge de bout en bout : le choix d'architecture, le code, la release, et la question de savoir pourquoi la production est lente aujourd'hui. C'est aussi pour ça que je construis mes propres produits. Tracefox, un SaaS de test de checkout, est à moi de la première ligne de code à la page de facturation.",
+    ],
+    cta: "En savoir plus",
+    resume: "Voir le CV (EN)",
+  },
+
+  cta: {
+    heading: "Un projet qui a besoin d'un renfort expérimenté ?",
+    sub: "Dites-moi sur quoi vous travaillez, ce qui bloque et où vous avez besoin d'aide. Je vous donnerai un avis honnête sur ce que je peux apporter.",
+    book: "Réserver un appel de 30 min",
+    message: "Envoyer un message",
+    orEmail: "Ou écrivez-moi à",
   },
 
   readCaseStudy: "Lire l'étude de cas",
   visit: "Visiter",
-
   stage: {
-    live: "En production",
+    live: "En ligne",
     "in-development": "En développement",
     prototype: "Prototype",
     offline: "Plus en ligne",
   },
 
-  cta: {
-    heading: "Parlons de ce que vous construisez",
-    sub: "Une plateforme qui a besoin d'un lead technique, un code à stabiliser ou un poste dans votre équipe : un appel de 30 minutes est le moyen le plus rapide de savoir si je suis la bonne personne.",
-    book: "Réserver un appel de 30 min",
-    message: "Envoyer un message",
-  },
-
   footer: {
-    blurb: "Lead technique et développeur full-stack senior. Je conçois, construis et exploite des plateformes web commerciales.",
-    talk: "Me contacter.",
-    navigate: "Naviguer",
+    blurb: "Ingénieur full-stack senior et lead technique. Je construis, reprends et dirige des applications web pour des agences, des fondateurs et des équipes produit.",
+    services: "Services",
+    explore: "Explorer",
     contact: "Contact",
-    resume: "CV (EN)",
-    getInTouch: "Me contacter",
     book: "Réserver un appel",
     whatsapp: "WhatsApp",
     rights: "Tous droits réservés.",
     privacy: "Politique de confidentialité",
+    cookies: "Paramètres cookies",
     location: "Maroc · À distance, avec des équipes européennes",
+    insights: "Articles",
+  },
+
+  consent: {
+    text: "J'utilise Google Analytics pour savoir quelles pages sont utiles. Il dépose des cookies, donc il ne se charge que si vous l'acceptez.",
+    accept: "Accepter la mesure",
+    decline: "Non merci",
+    privacy: "Confidentialité",
+    label: "Consentement à la mesure d'audience",
   },
 
   form: {
     name: "Nom",
     namePh: "Votre nom",
-    email: "Email",
+    email: "E-mail",
     emailPh: "vous@entreprise.com",
-    topic: "C'est à quel sujet ?",
-    topics: ["Une mission de conseil", "Un poste à temps plein ou de long terme", "Autre chose"],
-    details: "Détails",
-    detailsPh: "Que construisez-vous ou pour quel poste recrutez-vous ? Le calendrier, la taille de l'équipe et une fourchette de budget m'aident à vous répondre utilement.",
+    company: "Entreprise",
+    companyPh: "Nom de l'entreprise ou de l'agence",
+    engagement: "Sur quoi puis-je aider ?",
+    engagementPh: "Choisir",
+    budget: "Budget estimé",
+    budgetPh: "Choisir une fourchette",
+    start: "Démarrage souhaité",
+    startPh: "Choisir",
+    message: "Message",
+    messagePh: "Sur quoi travaillez-vous, et où avez-vous besoin d'aide ? Les liens vers le site ou le dépôt sont les bienvenus.",
+    optional: "facultatif",
     send: "Envoyer le message",
     sending: "Envoi en cours…",
-    ok: "Merci, je vous réponds très vite.",
-    okTitle: "Message envoyé",
-    okBody: "Merci. Je lis chaque message moi-même et je vous répondrai par email. Si c'est urgent, vous pouvez aussi réserver un appel dès maintenant.",
-    fail: "Une erreur est survenue. Écrivez-moi directement par email.",
-    network: "Erreur réseau. Écrivez-moi directement par email.",
+    privacyHtml: `Vos coordonnées servent uniquement à vous répondre. Voir la <a href="/fr/privacy/" class="link-quiet">politique de confidentialité</a>.`,
+    errors: {
+      summary: "Merci de vérifier les champs signalés.",
+      nameRequired: "Indiquez votre nom.",
+      emailRequired: "Indiquez votre adresse e-mail.",
+      emailInvalid: "Cette adresse e-mail semble incorrecte. Merci de la vérifier.",
+      messageRequired: "Dites-m'en un peu plus sur votre besoin.",
+      messageShort: "Pouvez-vous ajouter un peu de détail ? Deux ou trois phrases suffisent.",
+      tooFast: "C'était rapide. Relisez votre message, puis cliquez à nouveau sur Envoyer.",
+      duplicate: "Vous avez déjà envoyé ce message. Je vous réponds par e-mail.",
+      rateLimited: "Vous avez envoyé plusieurs messages en peu de temps. Patientez quelques minutes, ou écrivez-moi directement à",
+      server: "Votre message n'a pas pu être envoyé. Réessayez, ou écrivez-moi directement à",
+      network: "Le service de formulaire est injoignable. Vérifiez votre connexion et réessayez, ou écrivez-moi directement à",
+    },
+    okTitle: "Merci, votre message est bien parti.",
+    okBody: "Je lis chaque message moi-même et je réponds par e-mail. Si c'est urgent, vous pouvez aussi réserver un appel dès maintenant.",
   },
 
+  /* ── Services ─────────────────────────────────────────────── */
   servicesPage: {
-    h1: "Ingénierie senior et lead technique pour les produits qui doivent fonctionner",
+    eyebrow: "Services",
+    h1: "De l'ingénierie senior pour des produits qui doivent fonctionner",
     intro:
-      "J'accompagne des fondateurs SaaS, des éditeurs et des agences dont l'application Laravel ou Next.js est devenue assez importante pour que chaque erreur coûte cher. Vous avez un seul ingénieur senior qui tranche sur l'architecture, écrit le code et en répond en production.",
-    servicesHeading: "Là où je peux aider",
-    proof: "Étude de cas liée",
-    engagements: {
-      heading: "Formats de collaboration",
-      sub: "Chaque mission commence par un court appel. Le prix est établi pour chaque mission, une fois le périmètre clair.",
-      items: [
-        {
-          title: "Audit technique",
-          body: "Un examen à périmètre fixe de votre code, de votre infrastructure ou de votre architecture, qui aboutit à un plan écrit et priorisé. Une première étape raisonnable avant un engagement plus important.",
-        },
-        {
-          title: "Projet cadré",
-          body: "Un développement, une intégration ou une migration avec un périmètre et un plan convenus : un nouveau produit, une intégration de paiement, une refonte de plateforme.",
-        },
-        {
-          title: "Lead technique dans la durée",
-          body: "Une capacité mensuelle réservée pour les décisions d'architecture, la revue de code, les releases et le développement. Adapté aux produits en production qui évoluent en continu.",
-        },
-      ],
-    },
+      "J'accompagne des agences, des fondateurs SaaS et des éditeurs dont l'application Laravel ou Next.js est devenue assez importante pour que chaque erreur coûte cher. Vous avez un seul ingénieur senior qui tranche sur l'architecture, écrit le code et en répond en production.",
+    groupsHeading: "Services",
+    audiencesHeading: "Des pages écrites pour vous",
+    audiences: [
+      {
+        href: "/agencies/",
+        title: "Agences web",
+        body: "Une capacité senior en plus pour les projets clients, les applications existantes et la maintenance, en marque blanche si besoin.",
+      },
+      {
+        href: "/for-founders/",
+        title: "Fondateurs SaaS",
+        body: "Un partenaire technique pour votre MVP, la facturation, l'infrastructure et les décisions, en commençant par un audit.",
+      },
+    ],
+    view: "Voir le service",
     process: {
       heading: "Ce qui se passe après votre prise de contact",
       steps: [
@@ -225,104 +321,148 @@ export const fr: Copy = {
         },
       ],
     },
-    why: {
-      heading: "Pourquoi on fait appel à moi",
-      items: [
-        "Je dirige le développement d'une plateforme commerciale multi-marques en production, avec de vrais paiements, de vrais clients et un SEO qui pèse sur le chiffre d'affaires.",
-        "J'assume la responsabilité de la production : serveurs, bases de données, files d'attente et incidents compris.",
-        "J'allie ingénierie et jugement produit : UX, conversion, SEO et opérations.",
-        "Je coordonne des développeurs et je travaille chaque jour avec des interlocuteurs non techniques.",
-        "J'ai construit et lancé mon propre SaaS : je connais les compromis côté fondateur.",
-        "Je travaille sur toute la stack : les problèmes ne se perdent pas entre frontend, backend et ops.",
-      ],
+    pricing: {
+      heading: "Comment je fixe les prix",
+      body: "Chaque mission est chiffrée selon son périmètre. Les audits et les projets bien définis ont un prix fixe avant de commencer. Le travail continu est un forfait mensuel pour une capacité réservée. Les développements plus importants sont estimés après un appel de cadrage, et vous recevez l'estimation par écrit.",
     },
-    ctaHeading: "Cadrons votre projet",
-    ctaSub: "Dites-moi ce que vous construisez et ce qui bloque. Un appel de 30 minutes est le moyen le plus rapide de savoir si je suis la bonne personne, et à quoi ressemblerait une première étape.",
+    ctaHeading: "Vous ne savez pas quel service choisir ?",
+    ctaSub: "Décrivez la situation en quelques phrases. Je vous dirai ce que je ferais en premier, même si la réponse est que vous n'avez pas besoin de moi.",
   },
 
+  /* ── Contact ──────────────────────────────────────────────── */
   contactPage: {
-    h1: "Parlons-en",
+    eyebrow: "Contact",
+    h1: "Parlez-moi de votre projet",
     intro:
-      "Parlez-moi de votre produit, de votre équipe ou du poste. Je lis chaque message moi-même et je réponds avec une prochaine étape claire.",
+      "Quelques phrases suffisent : ce que vous construisez ou maintenez, ce qui bloque, et quand vous aimeriez commencer. Je lis chaque message moi-même et je réponds par e-mail.",
+    formHeading: "Envoyer un message",
+    bookTitle: "Vous préférez en parler ?",
+    bookBody: "Choisissez un créneau pour un appel vidéo de 30 minutes. Aucune préparation nécessaire.",
     book: "Réserver un appel de 30 min",
-    whatsapp: "Écrivez-moi sur WhatsApp",
+    direct: "Contact direct",
+    copy: "Copier",
+    copied: "Copié",
+    copyLabel: "Copier l'adresse e-mail",
+    whatsapp: "WhatsApp",
+    linkedin: "LinkedIn",
     availability: "Disponibilité",
-    availabilityBody: [
-      "Basé au Maroc, je travaille à distance avec des équipes européennes. Recouvrement possible avec les matinées de la côte Est américaine.",
-      "Je prends un petit nombre de missions de conseil à la fois.",
+    timezone: "Maroc (UTC+1) : horaires européens ; mes après-midi recoupent les matinées de la côte Est américaine.",
+    nextHeading: "La suite",
+    next: [
+      "Je réponds par e-mail, avec des questions ou une prochaine étape.",
+      "Si c'est pertinent, nous faisons un court appel.",
+      "Vous recevez une proposition ou une estimation écrite avant tout travail.",
     ],
-    elsewhere: "Ailleurs",
   },
 
   faq: {
     heading: "Questions fréquentes",
     items: [
       {
+        q: "Quel type de mission acceptez-vous ?",
+        a: "Le travail sur des applications Laravel, Next.js et Node.js existantes, le renfort d'agences, le développement SaaS, les problèmes de checkout et de paiement, et le lead technique à temps partiel. En cas de doute, décrivez la situation : je vous dirai honnêtement si je suis la bonne personne.",
+      },
+      {
         q: "Êtes-vous ouvert à un poste à temps plein ?",
         a: "Oui, pour le bon poste sur le long terme dans une équipe remote-first. Mon CV et mes études de cas donnent l'aperçu le plus rapide. Écrivez-moi ou réservez un appel pour en parler.",
       },
       {
-        q: "Quelle est votre disponibilité pour du conseil ?",
-        a: "Je prends peu de missions à la fois pour donner à chacune une vraie attention. Je peux généralement démarrer sous une à deux semaines, plus vite pour les petites missions.",
-      },
-      {
         q: "Travaillez-vous dans mon fuseau horaire ?",
-        a: "Je suis basé au Maroc et je travaille sur les horaires européens (CET). Un recouvrement avec les matinées de la côte Est américaine fonctionne bien aussi.",
+        a: "Je suis au Maroc (UTC+1), ce qui correspond aux horaires d'Europe centrale : la même heure qu'Amsterdam ou Berlin en hiver, une heure de moins en été. Mes après-midi recoupent les matinées de la côte Est américaine.",
       },
       {
         q: "Comment fixez-vous vos prix ?",
-        a: "Par mission, après un court appel de cadrage. Les audits et les projets sont chiffrés selon le périmètre ; le lead technique dans la durée est un forfait mensuel.",
+        a: "Par mission. Les audits et les projets bien définis sont chiffrés au forfait une fois le périmètre clair ; le travail continu est facturé chaque mois pour une capacité réservée.",
       },
       {
-        q: "Pouvez-vous reprendre un projet existant ?",
-        a: "Oui. Une grande partie de mon travail consiste à stabiliser et faire évoluer des plateformes démarrées par d'autres équipes, y compris le débogage en production.",
+        q: "Pouvez-vous reprendre un code existant ?",
+        a: "Oui. Une grande partie de mon travail consiste à stabiliser et faire évoluer des applications démarrées par d'autres, y compris le débogage en production.",
       },
       {
         q: "À qui appartient le code ?",
-        a: "À vous. Le code, les dépôts, les serveurs et les comptes sont créés à votre nom ou vous sont transférés en fin de mission, avec la documentation.",
+        a: "À vous. Le code, les dépôts, les serveurs et les comptes sont créés à votre nom ou vous sont transférés, avec la documentation.",
       },
       {
         q: "Signez-vous des NDA ?",
-        a: "Oui, avec plaisir, avant même d'entrer dans les détails.",
-      },
-      {
-        q: "Comment démarre-t-on ?",
-        a: "Réservez un appel ou envoyez un message via le formulaire. Vous recevrez mon avis honnête sur votre projet, une estimation approximative et une prochaine étape claire.",
+        a: "Oui, je signe volontiers votre NDA avant d'entrer dans les détails.",
       },
     ],
   },
 
+  /* ── À propos ─────────────────────────────────────────────── */
   aboutPage: {
-    h1: "À propos",
-    introHtml: [
-      `Je suis Hassan Tahrioui, <span class="text-head_text">lead technique et développeur full-stack senior</span> basé au Maroc. Depuis plus de 9 ans, je construis des logiciels web commerciaux, et le travail que je préfère se situe là où les décisions techniques ont des conséquences business : checkouts, intégrations, plateformes multilingues et l'infrastructure en dessous.`,
-      `Depuis 2021, je dirige le développement d'un groupe de marques de billetterie et de voyages football, dont VisitFootball, Voetbaltrips, Voetbaltickets.nl et TrustedSeats. Je gère le workflow de release, je relis et coordonne le travail des autres développeurs, et je travaille chaque jour avec les équipes produit, opérations, design et SEO pour transformer des besoins commerciaux en logiciel. Je reste dans le code et dans le débogage en production.`,
-      `En 2025, j'ai lancé <a href="/fr/projects/tracefox/" class="text-link border-b-2 border-link_border hover:text-link_text_hover">Tracefox</a>, mon propre SaaS de test automatisé des checkouts. Je l'ai construit seul, du positionnement et de la tarification jusqu'au moteur d'automatisation de navigateur, et il est en ligne avec des formules gratuite et payantes. Gérer mon propre produit m'oblige à rester lucide sur les compromis : chaque heure d'ingénierie doit se justifier.`,
-      `Auparavant, j'ai travaillé comme développeur full-stack pour des entreprises et des clients freelance, sur des plateformes d'emploi, des systèmes de réservation, des sites de petites annonces et d'e-commerce, avec Laravel, Vue et Nuxt.`,
+    eyebrow: "À propos",
+    h1: "Ingénieur dans le code, lead technique, créateur de produits.",
+    intro:
+      "Je suis Hassan Tahrioui, ingénieur full-stack senior et lead technique basé au Maroc. Depuis plus de 9 ans, je construis des logiciels web commerciaux. Aujourd'hui, je dirige le développement d'un groupe de marques de billetterie et de voyages football, et j'exploite mon propre SaaS.",
+    sections: [
+      {
+        id: "journey",
+        heading: "Mon parcours",
+        paragraphsHtml: [
+          "J'ai commencé comme développeur full-stack en construisant des choses de zéro : un ERP pour Audit Action Plus, des sites clients pour une agence web, et le site e-commerce d'e-Coopera en Laravel et Nuxt. Chez Inbetween, j'ai développé <a href=\"/fr/projects/openmatch/\" class=\"link\">OpenMatch</a>, une plateforme d'emploi à deux faces avec création de CV assistée par IA et abonnements. En parallèle, j'ai pris des missions freelance, surtout via Upwork.",
+          "En 2021, j'ai rejoint le groupe VisitFootball, qui vend des billets et des voyages football dans toute l'Europe sous quatre marques. Le poste est passé du développement à la direction du développement : je porte la direction technique, je pilote le workflow de release, je relis et coordonne le travail des autres développeurs, et je suis responsable de la production. J'écris toujours du code chaque semaine.",
+        ],
+      },
+      {
+        id: "remote",
+        heading: "Travailler à distance avec des équipes européennes",
+        paragraphsHtml: [
+          "Je travaille à distance avec des collègues néerlandais et européens depuis 2021. Le Maroc est en UTC+1, la même heure qu'Amsterdam en hiver et une heure de moins en été : ma journée recoupe entièrement celle des équipes d'Europe centrale.",
+          "L'essentiel de ma communication est écrit : des tickets clairs, des descriptions de pull requests, de courts points d'avancement et des décisions consignées là où l'équipe les retrouve. Je propose un appel quand c'est plus rapide.",
+        ],
+      },
+      {
+        id: "products",
+        heading: "Pourquoi je construis mes propres produits",
+        paragraphsHtml: [
+          "En 2025, j'ai lancé <a href=\"/fr/projects/tracefox/\" class=\"link\">Tracefox</a>, un SaaS qui teste les checkouts e-commerce dans un vrai navigateur, à intervalles réguliers, et signale l'étape qui a échoué. Je l'ai construit seul : positionnement et tarification, application, moteur d'automatisation de navigateur, workers en arrière-plan, facturation et infrastructure.",
+          "Exploiter mon propre produit m'oblige à rester lucide sur les compromis. Chaque heure d'ingénierie doit se justifier, chaque panne est mon problème, et chaque fonctionnalité doit être expliquée à quelqu'un qui paie. J'apporte ce regard dans mes missions.",
+        ],
+      },
     ],
-    principlesHeading: "Ma façon de travailler",
+    principlesHeading: "Comment je prends les décisions techniques",
     principles: [
-      "Partir du résultat business, puis choisir l'architecture la plus simple qui le sert.",
-      "Traiter les paiements, les données et la production comme des choses qu'on ne corrige pas plus tard.",
-      "Rendre les compromis explicites, pour que l'équipe puisse les voir et les contester.",
-      "Laisser des systèmes plus simples à exploiter que je ne les ai trouvés.",
+      { title: "Partir du résultat business", body: "Puis choisir l'architecture la plus simple qui le sert. L'astuce a un coût." },
+      { title: "Traiter l'argent et les données comme irréversibles", body: "Paiements, migrations de données et changements en production ont droit à plus de soin, aux tests et à un plan de retour arrière." },
+      { title: "Rendre les compromis explicites", body: "Par écrit, pour que l'équipe puisse les voir, les questionner et y revenir plus tard." },
+      { title: "Laisser les choses plus simples à exploiter", body: "Chaque système que je touche doit être plus simple à déployer, déboguer et transmettre qu'à mon arrivée." },
+    ],
+    collaborationHeading: "Comment j'aime travailler avec mes clients",
+    collaboration: [
+      "Les questions avant le code, pour que vous ne payiez pas la mauvaise chose.",
+      "Estimations et risques par écrit, et les mauvaises nouvelles tôt, pas le jour de l'échéance.",
+      "Des changements petits et relisibles plutôt que des mises en production massives.",
+      "Votre code, vos comptes, votre documentation, dès le premier jour.",
+      "Une communication directe avec moi, la personne qui fait le travail.",
+    ],
+    glanceHeading: "En bref",
+    glance: [
+      { label: "Basé au", value: "Maroc, en télétravail" },
+      { label: "Horaires", value: "UTC+1, journée d'Europe centrale" },
+      { label: "Expérience", value: "9+ ans de logiciels web commerciaux" },
+      { label: "Aujourd'hui", value: "Lead developer, groupe VisitFootball · Fondateur, Tracefox" },
+      { label: "Langues", value: "Arabe, anglais, français" },
     ],
     experienceHeading: "Parcours",
+    experienceSub: "Tous ces postes étaient dans le code. Les intitulés sont ceux que j'ai occupés.",
     skillsHeading: "Compétences",
     languagesHeading: "Langues",
     languages: "Arabe (langue maternelle), anglais (courant), français (courant).",
-    resumeCta: "Voir le CV (en anglais)",
+    resumeCta: "Voir le CV (EN)",
     resumePdf: "Télécharger le PDF",
+    elsewhere: "Ailleurs",
   },
 
+  /* ── Projets ──────────────────────────────────────────────── */
   projectsPage: {
-    h1: "Projets",
+    eyebrow: "Projets",
+    h1: "Études de cas et autres projets",
     intro:
-      "Des plateformes et des produits que j'ai dirigés ou construits, d'un groupe de billetterie multi-marques à mon propre SaaS. Les étiquettes indiquent ce qui est en production, en développement ou plus en ligne.",
+      "Des plateformes et des produits que j'ai dirigés ou construits, d'un groupe de billetterie multi-marques à mon propre SaaS. Chaque étude de cas explique le contexte, mon rôle exact et les décisions prises. Les étiquettes indiquent ce qui est en ligne et ce qui ne l'est plus.",
     caseStudiesHeading: "Études de cas",
-    caseStudiesSub: "Des analyses détaillées : le contexte, mon rôle exact, l'architecture et les compromis.",
     moreHeading: "Autres projets",
-    moreSub: "Des produits plus modestes, des développements pour des clients et des expérimentations.",
+    moreSub: "Des produits plus modestes, des développements clients et des expérimentations.",
     earlierHeading: "Projets antérieurs",
     earlierSub: "Des projets sur lesquels j'ai travaillé et qui ne sont plus en ligne ou plus maintenus.",
   },
@@ -331,19 +471,26 @@ export const fr: Copy = {
     back: "Tous les projets",
     prev: "Étude de cas précédente",
     next: "Étude de cas suivante",
+    more: "Autres études de cas",
     role: "Rôle",
     period: "Période",
     client: "Client",
+    team: "Équipe",
     status: "Statut",
-    stack: "Stack",
+    stack: "Technologies",
     scope: "Périmètre",
     source: "Code source",
     glance: { problem: "Le problème", role: "Mon rôle", outcome: "Résultat" },
     onThisPage: "Sur cette page",
     facts: "Fiche projet",
+    related: "Services associés",
     ctaHeading: "Un problème similaire ?",
     ctaSub: "Si votre plateforme a des rouages comparables, ou si votre équipe a besoin de quelqu'un qui en a déjà fait tourner une, parlons-en.",
-    imageAlt: "Capture d'écran de",
+    aside: {
+      heading: "Une situation comparable ?",
+      body: "Un appel de 30 minutes suffit en général pour savoir si je peux vous aider.",
+      message: "Ou envoyez un message",
+    },
   },
 
   notFound: {

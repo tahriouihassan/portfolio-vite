@@ -1,0 +1,43 @@
+---
+/**
+ * Grid of related service / audience pages. Those pages are English-only,
+ * so on French pages the cards say so and carry hreflang="en".
+ */
+import Icon from "./Icon.astro";
+import { resolveRelated } from "../data/services";
+import { getLocale } from "../i18n";
+
+interface Props {
+  slugs: string[];
+  heading?: string;
+}
+const locale = getLocale(Astro.url);
+const fr = locale === "fr";
+const { slugs, heading = fr ? "Services associés" : "Related services" } = Astro.props;
+const links = slugs.map((s) => resolveRelated(s, locale)).filter((l): l is NonNullable<typeof l> => l !== null);
+---
+
+{
+  links.length > 0 && (
+    <div class="flex flex-col gap-6">
+      <h2 class="text-display-sm font-semibold text-ink">{heading}</h2>
+      <ul class:list={["grid gap-4", links.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3"]}>
+        {links.map((l) => (
+          <li>
+            <a href={l.href} hreflang={fr ? "en" : undefined} class="card-link group flex h-full flex-col gap-3 p-5" data-track="related_click" data-track-label={l.href}>
+              <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-accent-soft text-accent" aria-hidden="true">
+                <Icon name={l.icon} size={18} />
+              </span>
+              <span class="font-semibold text-ink">{l.name}</span>
+              <span class="text-sm leading-relaxed text-ink-2">{l.summary}</span>
+              <span class="arrow-link mt-auto pt-1 text-sm">
+                {fr ? "En savoir plus (page en anglais)" : "Learn more"}
+                <Icon name="arrow-right" size={15} class="arrow" />
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}

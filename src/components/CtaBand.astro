@@ -1,0 +1,71 @@
+---
+/**
+ * Closing call to action: dark band with booking + message buttons and
+ * direct contact links. `service` preselects the contact form.
+ */
+import Button from "./Button.astro";
+import Icon from "./Icon.astro";
+import { CONTACT, social } from "../consts";
+import { getLocale, ui, localizePath } from "../i18n";
+
+interface Props {
+  heading?: string;
+  sub?: string;
+  /** ?service= value for the "Send me a message" link. */
+  service?: string;
+  /** Label sent with the analytics events. */
+  trackLabel?: string;
+}
+const locale = getLocale(Astro.url);
+const t = ui[locale];
+const { heading = t.cta.heading, sub = t.cta.sub, service, trackLabel = "cta_band" } = Astro.props;
+const contactHref = localizePath("/contact/", locale) + (service ? `?service=${service}` : "");
+const linkedin = social("linkedin");
+---
+
+<section class="wrap pb-16 sm:pb-20 lg:pb-24" aria-labelledby="cta-heading">
+  <div class="relative overflow-hidden rounded-[20px] bg-night px-6 py-12 sm:px-12 sm:py-16 lg:px-16">
+    <!-- Quiet grid texture, fading out; purely decorative. -->
+    <div
+      class="pointer-events-none absolute inset-0 opacity-[0.35]"
+      style="background-image: linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 32px 32px; mask-image: radial-gradient(ellipse at 80% 0%, black, transparent 65%);"
+      aria-hidden="true"
+    >
+    </div>
+    <div class="relative grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+      <div class="flex max-w-2xl flex-col gap-5">
+        <h2 id="cta-heading" class="text-display-md font-semibold !text-white">{heading}</h2>
+        <p class="text-[1.0625rem] leading-relaxed text-night-text">{sub}</p>
+        <div class="mt-2 flex flex-wrap gap-3">
+          <Button href={CONTACT.bookingUrl} variant="inverse" size="lg" icon="calendar" track="book_call_click" trackLabel={trackLabel}>
+            {t.cta.book}
+          </Button>
+          <Button href={contactHref} variant="outline-inverse" size="lg" arrow trackLabel={trackLabel}>
+            {t.cta.message}
+          </Button>
+        </div>
+      </div>
+      <ul class="flex flex-col gap-3 text-sm text-night-text lg:items-end">
+        <li>
+          <a href={`mailto:${CONTACT.email}`} data-track-label={trackLabel} class="inline-flex min-h-6 items-center gap-2.5 break-all transition-colors hover:text-white">
+            <Icon name="mail" size={17} class="shrink-0 text-night-muted" />{CONTACT.email}
+          </a>
+        </li>
+        <li>
+          <a href={linkedin.url} target="_blank" rel="noopener noreferrer" data-track-label={trackLabel} class="inline-flex min-h-6 items-center gap-2.5 transition-colors hover:text-white">
+            <Icon name="linkedin" size={17} class="text-night-muted" />LinkedIn
+          </a>
+        </li>
+        {
+          CONTACT.whatsapp && (
+            <li>
+              <a href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener noreferrer" data-track-label={trackLabel} class="inline-flex min-h-6 items-center gap-2.5 transition-colors hover:text-white">
+                <Icon name="whatsapp" size={17} class="text-night-muted" />WhatsApp
+              </a>
+            </li>
+          )
+        }
+      </ul>
+    </div>
+  </div>
+</section>

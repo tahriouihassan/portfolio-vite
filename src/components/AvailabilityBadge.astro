@@ -1,0 +1,26 @@
+---
+/** Availability pill driven by AVAILABILITY in src/consts.ts. */
+import { AVAILABILITY } from "../consts";
+import { getLocale } from "../i18n";
+
+interface Props {
+  short?: boolean;
+  class?: string;
+}
+const { short = false, class: className } = Astro.props;
+const locale = getLocale(Astro.url);
+const s = AVAILABILITY.status;
+const text = locale === "fr" ? AVAILABILITY.fr[s] : short ? AVAILABILITY.short[s] : AVAILABILITY.label[s];
+const dot = { available: "bg-success-dot", limited: "bg-warning-dot", unavailable: "bg-ink-3" }[s];
+const halo = { available: "ring-success-dot/20", limited: "ring-warning-dot/20", unavailable: "ring-transparent" }[s];
+---
+
+<p
+  class:list={[
+    "inline-flex w-fit items-center gap-2.5 rounded-full border border-line bg-white py-1.5 pl-2.5 pr-3.5 text-[0.8125rem] font-medium text-ink-2 shadow-xs",
+    className,
+  ]}
+>
+  <span class:list={["inline-flex h-2 w-2 rounded-full ring-4", dot, halo]} aria-hidden="true"></span>
+  {text}
+</p>

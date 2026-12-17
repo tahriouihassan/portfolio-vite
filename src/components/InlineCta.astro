@@ -1,0 +1,44 @@
+---
+/**
+ * A short call to action inside a page, placed right after the section
+ * that names the visitor's problem, while it's still on their mind.
+ * Light on purpose, so it doesn't compete with the closing CtaBand.
+ */
+import Button from "./Button.astro";
+import { CONTACT } from "../consts";
+import { getLocale, ui } from "../i18n";
+
+interface Props {
+  heading: string;
+  body?: string;
+  /** Primary action, usually the contact form with a ?service= preset. */
+  href: string;
+  label: string;
+  /** Label sent with the analytics events, e.g. "agencies_problems". */
+  trackLabel: string;
+  /** Add "Book a call" as the second action. */
+  booking?: boolean;
+}
+const { heading, body, href, label, trackLabel, booking = true } = Astro.props;
+const t = ui[getLocale(Astro.url)];
+---
+
+<div
+  class="flex flex-col gap-5 rounded-card border border-line bg-white p-6 shadow-card sm:p-7 lg:flex-row lg:items-center lg:justify-between lg:gap-10"
+  data-reveal
+>
+  <div class="flex flex-col gap-1.5">
+    <p class="text-lg font-semibold tracking-tight text-ink">{heading}</p>
+    {body && <p class="max-w-2xl text-[0.9375rem] leading-relaxed text-ink-2">{body}</p>}
+  </div>
+  <div class="flex shrink-0 flex-wrap gap-3">
+    <Button href={href} arrow track="inline_cta_click" trackLabel={trackLabel}>{label}</Button>
+    {
+      booking && (
+        <Button href={CONTACT.bookingUrl} variant="secondary" icon="calendar" track="book_call_click" trackLabel={trackLabel}>
+          {t.header.book}
+        </Button>
+      )
+    }
+  </div>
+</div>

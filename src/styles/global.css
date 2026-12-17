@@ -2,39 +2,73 @@
 @tailwind components;
 @tailwind utilities;
 
-@font-face {
-  font-family: "MonoLisa";
-  src: url("../assets/fonts/MonoLisa-Regular.woff2") format("woff2");
-  font-display: swap;
-}
+/* ─────────────────────────────────────────────────────────────
+   Base
+   ───────────────────────────────────────────────────────────── */
 
-@font-face {
-  font-family: "MonoLisaBold";
-  src: url("../assets/fonts/MonoLisa-Bold.woff2") format("woff2");
-  font-display: swap;
-}
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
 
-@font-face {
-  font-family: "Southam Demo";
-  src: url("../assets/fonts/Southam Demo.otf") format("opentype");
-  font-display: swap;
-}
+  body {
+    @apply bg-canvas font-sans text-[1rem] leading-[1.65] text-ink-2 antialiased;
+    font-feature-settings: "ss01" on;
+  }
 
-@font-face {
-  font-family: "Monaco";
-  src: url("../assets/fonts/Monaco.woff") format("woff");
-  font-display: swap;
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-ink;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: #d6e2fc;
+    color: #111827;
+  }
+
+  /* Visible keyboard focus everywhere (mouse clicks don't trigger it). */
+  :focus-visible {
+    outline: 2px solid #2457e6;
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  /* Anchored sections clear the sticky header. */
+  [id] {
+    scroll-margin-top: 6rem;
+  }
+
+  /* `hidden` always wins over display utilities (flex, grid…). */
+  [hidden] {
+    display: none !important;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
   }
+
+  /* Cross-document view transitions: a short fade between pages, no JS. */
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 180ms;
+  }
 }
 
 /* No sideways panning on phones: clip on both html and body, because iOS
-   Safari pans the viewport if only body is clipped. Older Safari lacks
-   `clip`, so fall back to `hidden` there. */
+   Safari pans the viewport if only body is clipped. */
 html,
 body {
   overflow-x: clip;
@@ -46,117 +80,260 @@ body {
   }
 }
 
-body {
-  @apply bg-background text-p_text font-sans selection:bg-selectionBack;
-  -webkit-font-smoothing: antialiased;
+/* ─────────────────────────────────────────────────────────────
+   Components
+   ───────────────────────────────────────────────────────────── */
+
+@layer components {
+  /* Page container. */
+  .wrap {
+    @apply mx-auto w-full max-w-wrap px-5 sm:px-8 lg:px-10;
+  }
+
+  /* Vertical rhythm between page sections. */
+  .section {
+    @apply py-16 sm:py-20 lg:py-24;
+  }
+  .section-tight {
+    @apply py-12 sm:py-14 lg:py-16;
+  }
+
+  /* Small mono label above headings. */
+  .eyebrow {
+    @apply inline-flex items-center gap-2 font-mono text-[0.75rem] font-medium uppercase tracking-[0.08em] text-ink-3;
+  }
+  .eyebrow::before {
+    content: "";
+    @apply inline-block h-1.5 w-1.5 rounded-[2px] bg-accent;
+  }
+  .eyebrow-plain::before {
+    display: none;
+  }
+
+  .lead {
+    @apply text-[1.0625rem] leading-[1.7] text-ink-2 sm:text-lg;
+  }
+
+  /* Buttons. */
+  .btn {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-btn border px-[1.125rem] text-[0.9375rem] font-medium leading-none transition-[background-color,border-color,color,box-shadow,transform] duration-200 ease-out;
+  }
+  .btn-lg {
+    @apply min-h-[50px] px-6 text-base;
+  }
+  .btn-sm {
+    @apply min-h-[38px] px-3.5 text-sm;
+  }
+  .btn-primary {
+    @apply border-accent bg-accent text-white shadow-xs hover:border-accent-hover hover:bg-accent-hover;
+  }
+  .btn-secondary {
+    @apply border-line-strong bg-white text-ink shadow-xs hover:border-ink-3/50 hover:bg-surface;
+  }
+  .btn-dark {
+    @apply border-ink bg-ink text-white hover:bg-[#1F2937];
+  }
+  .btn-inverse {
+    @apply border-white bg-white text-ink hover:bg-[#E9EDF5];
+  }
+  .btn-outline-inverse {
+    @apply border-night-line bg-transparent text-white hover:border-night-muted hover:bg-night-2;
+  }
+  .btn-ghost {
+    @apply min-h-6 border-transparent px-0 text-accent hover:text-accent-hover;
+  }
+  .btn .arrow {
+    @apply transition-transform duration-200 ease-out;
+  }
+  .btn:hover .arrow {
+    transform: translateX(2px);
+  }
+
+  /* Inline text links. */
+  .link {
+    @apply font-medium text-accent underline decoration-accent/30 decoration-1 underline-offset-[3px] transition-colors hover:text-accent-hover hover:decoration-accent-hover;
+  }
+  .link-quiet {
+    @apply text-ink-2 underline decoration-line-strong underline-offset-[3px] transition-colors hover:text-ink hover:decoration-ink-3;
+  }
+
+  /* Arrow link: "Read case study →". */
+  .arrow-link {
+    @apply inline-flex min-h-6 items-center gap-1.5 text-[0.9375rem] font-medium text-accent transition-colors hover:text-accent-hover;
+  }
+  .arrow-link .arrow {
+    @apply transition-transform duration-200 ease-out;
+  }
+  .arrow-link:hover .arrow,
+  .group:hover .arrow-link .arrow {
+    transform: translateX(3px);
+  }
+
+  .card {
+    @apply rounded-card border border-line bg-white shadow-card;
+  }
+
+  /* Interactive card: lifts slightly on hover. */
+  .card-link {
+    @apply rounded-card border border-line bg-white shadow-card transition-[box-shadow,transform,border-color] duration-200 ease-out hover:border-line-strong hover:shadow-lift;
+  }
+
+  /* Tech labels: quiet mono text, not loud badges. */
+  .tech {
+    @apply font-mono text-[0.8125rem] text-ink-3;
+  }
+  .tag {
+    @apply inline-flex items-center rounded-md border border-line bg-surface px-2 py-0.5 font-mono text-[0.75rem] text-ink-2;
+  }
+
+  /* Bulleted check list. */
+  .checklist > li {
+    @apply relative pl-7;
+  }
+  .checklist > li::before {
+    content: "";
+    @apply absolute left-0 top-[0.45em] h-4 w-4 rounded-full bg-accent-soft;
+  }
+  .checklist > li::after {
+    content: "";
+    @apply absolute left-[5px] top-[calc(0.45em+4px)] h-[5px] w-[7px] -rotate-45 border-b-[1.5px] border-l-[1.5px] border-accent;
+  }
+  .checklist-inverse > li::before {
+    @apply bg-white/10;
+  }
+  .checklist-inverse > li::after {
+    @apply border-white;
+  }
+
+  /* Plain dash list for "not included" items. */
+  .dashlist > li {
+    @apply relative pl-6;
+  }
+  .dashlist > li::before {
+    content: "";
+    @apply absolute left-0.5 top-[0.8em] h-px w-3 bg-ink-3;
+  }
+
+  /* Form fields. */
+  .field-label {
+    @apply text-sm font-medium text-ink;
+  }
+  .input {
+    @apply w-full rounded-btn border border-line-strong bg-white px-3.5 py-2.5 text-[0.9375rem] text-ink shadow-xs outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-ink-3/80 focus:border-accent focus:ring-4 focus:ring-accent/15;
+  }
+  .input[aria-invalid="true"] {
+    @apply border-danger focus:ring-danger/15;
+  }
+  select.input {
+    @apply appearance-none bg-no-repeat pr-10;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23667085' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-position: right 0.85rem center;
+  }
+  .field-error {
+    @apply text-sm text-danger;
+  }
+
+  /* FAQ accordion (native details/summary). */
+  .faq-item summary {
+    @apply flex cursor-pointer list-none items-start justify-between gap-6 py-5 text-left text-base font-medium text-ink sm:text-[1.0625rem];
+  }
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq-item summary .faq-icon {
+    @apply mt-1 shrink-0 text-ink-3 transition-transform duration-200 ease-out;
+  }
+  .faq-item[open] summary .faq-icon {
+    transform: rotate(45deg);
+  }
+  .faq-item .faq-body {
+    @apply -mt-1 pb-6 pr-8 text-[0.9375rem] leading-relaxed text-ink-2 sm:text-base;
+  }
+
+  /* Long-form reading text: case studies and insights (markdown/MDX). */
+  .prose-body {
+    @apply text-[1.0625rem] leading-[1.75] text-ink-2;
+  }
+  .prose-body > * + * {
+    margin-top: 1.1em;
+  }
+  .prose-body h2 {
+    @apply mt-14 text-display-sm font-semibold text-ink first:mt-0;
+  }
+  .prose-body h3 {
+    @apply mt-9 text-lg font-semibold tracking-tight text-ink;
+  }
+  .prose-body h2 + *,
+  .prose-body h3 + * {
+    margin-top: 0.75em;
+  }
+  .prose-body ul {
+    @apply list-none space-y-2.5 pl-0;
+  }
+  .prose-body ul > li {
+    @apply relative pl-6;
+  }
+  .prose-body ul > li::before {
+    content: "";
+    @apply absolute left-1 top-[0.72em] h-1.5 w-1.5 rounded-full bg-ink-3/60;
+  }
+  .prose-body ol {
+    @apply list-decimal space-y-2.5 pl-6 marker:font-mono marker:text-sm marker:text-ink-3;
+  }
+  .prose-body strong {
+    @apply font-semibold text-ink;
+  }
+  .prose-body a {
+    @apply link;
+  }
+  .prose-body blockquote {
+    @apply border-l-2 border-accent pl-5 text-ink;
+  }
+  .prose-body pre {
+    @apply my-7 overflow-x-auto rounded-card border border-line p-5 font-mono text-[0.8125rem] leading-relaxed;
+    background: #f7f8fa !important;
+  }
+  .prose-body pre code {
+    @apply font-mono;
+  }
+  .prose-body :not(pre) > code {
+    @apply rounded-md border border-line bg-surface px-1.5 py-0.5 font-mono text-[0.875em] text-ink;
+  }
+  .prose-body hr {
+    @apply my-12 border-line;
+  }
+  .prose-body figure {
+    @apply my-10;
+  }
+  .prose-body figcaption {
+    @apply mt-3 text-sm text-ink-3;
+  }
 }
 
-/* Visible keyboard focus everywhere (mouse clicks don't trigger it). */
-:focus-visible {
-  outline: 2px solid #818cf8;
-  outline-offset: 3px;
-  border-radius: 4px;
+/* ─────────────────────────────────────────────────────────────
+   Motion: small entrance reveal, only when motion is welcome.
+   JS adds .reveal-init to below-the-fold blocks, so nothing is
+   hidden when JS is unavailable.
+   ───────────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-init {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reveal-init.revealed {
+    opacity: 1;
+    transform: none;
+  }
 }
 
-/* Technology / label chips keep the mono identity. */
-.chip {
-  @apply inline-block rounded-sm bg-btn_back px-2 py-1 font-theme text-xs text-action_text;
-}
-
-/* Small uppercase section label above headings. */
-.kicker {
-  @apply font-theme_bold text-xs uppercase tracking-widest text-link_text_hover;
-}
-
-/* Active nav link (Astro sets aria-current="page"). */
-[aria-current="page"] {
-  @apply bg-btn_back text-btn_text rounded-md;
-}
-
-/* Shared content-text rhythm (ported from the original .text-content). */
-.text-content {
-  @apply flex flex-col gap-6;
-}
-
-/* Form fields. */
-.input {
-  @apply w-full rounded-md border border-action_border bg-action_back px-4 py-3 text-action_text outline-none transition focus:border-link_border_hover;
-}
-/* Flag invalid fields only after the visitor has interacted with them. */
-.input:user-invalid {
-  border-color: #f87171;
-}
-.input::placeholder {
-  color: rgba(177, 177, 177, 0.55);
-}
-
-/* Never print half-revealed blocks. */
 @media print {
   .reveal-init {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
   }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  /* Scroll reveal: JS tags below-the-fold blocks with .reveal-init, so nothing
-     is ever hidden when JS is unavailable. */
-  .reveal-init {
-    opacity: 0;
-    transform: translateY(16px);
-    transition: opacity 0.55s ease, transform 0.55s ease;
-  }
-  .reveal-init.revealed {
-    opacity: 1;
-    transform: none;
-  }
-
-  /* Interactive cards lift slightly on hover. */
-  a.group {
-    transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.2s ease;
-  }
-  a.group:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-  }
-}
-
-/* Case-study body (EN and FR) rendered from markdown. */
-.case-study-body h2 {
-  @apply mb-3 mt-12 font-theme_bold text-xl tracking-tight text-head_text first:mt-0 slg:text-2xl;
-  /* Clear the fixed top nav when jumping from "On this page". */
-  scroll-margin-top: 7rem;
-}
-.case-study-body h3 {
-  @apply mb-2 mt-8 font-theme_bold text-lg text-head_text;
-}
-.case-study-body p,
-.case-study-body li {
-  @apply text-base leading-relaxed text-p_text slg:text-[1.0625rem];
-}
-.case-study-body p {
-  @apply my-4;
-}
-.case-study-body ul {
-  @apply my-4 list-disc pl-5;
-}
-.case-study-body li {
-  @apply my-2;
-}
-.case-study-body strong {
-  @apply font-semibold text-head_text;
-}
-.case-study-body a {
-  @apply border-b-2 border-link_border text-link transition-colors hover:border-link_border_hover hover:text-link_text_hover;
-}
-.case-study-body pre {
-  @apply my-6 w-fit max-w-full overflow-x-auto rounded-md border border-border_sm p-4 pr-8 text-xs leading-relaxed sm:p-5 sm:pr-10 sm:text-sm;
-  background: #161616 !important;
-}
-.case-study-body pre code {
-  @apply font-theme;
-}
-.case-study-body :not(pre) > code {
-  @apply rounded border border-action_border bg-action_back px-1.5 py-0.5 font-theme text-[0.9em];
 }

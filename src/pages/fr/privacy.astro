@@ -1,61 +1,93 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import LinkBtn from "../../components/LinkBtn.astro";
-import { SITE } from "../../consts";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import { SITE, CONTACT, ANALYTICS } from "../../consts";
 
-const updated = "24 octobre 2026";
+const updated = "17 décembre 2026";
+const crumbs = [{ name: "Politique de confidentialité", href: "/fr/privacy/" }];
+const cookieless = Boolean(ANALYTICS.plausibleDomain || ANALYTICS.umamiWebsiteId);
 ---
 
 <BaseLayout
   title="Politique de confidentialité"
   description="Comment ce site traite vos données : ce qui est collecté, pourquoi, et vos droits."
+  breadcrumbs={crumbs}
 >
-  <article class="flex flex-col gap-8">
-    <section class="flex flex-col gap-3">
-      <h1 class="font-theme_bold text-3xl text-head_text sm:text-4xl slg:text-5xl">
-        Politique de confidentialité<span class="text-link_text_hover">.</span>
-      </h1>
-      <p class="text-sm text-p_text">Dernière mise à jour : {updated}</p>
-    </section>
+  <section class="border-b border-line bg-surface">
+    <div class="wrap flex flex-col gap-5 pb-12 pt-8 sm:pt-10">
+      <Breadcrumbs items={crumbs} />
+      <h1 class="mt-2 text-display-lg font-semibold text-ink">Politique de confidentialité</h1>
+      <p class="text-sm text-ink-3">Dernière mise à jour : {updated}</p>
+    </div>
+  </section>
 
-    <div class="text-content max-w-3xl text-sm leading-relaxed slg:text-base">
+  <div class="wrap section-tight">
+    <div class="prose-body max-w-[42rem]">
       <p>
-        Ce site est le portfolio personnel de {SITE.name}. Je limite la collecte de données au
-        minimum nécessaire pour faire fonctionner le site et répondre à vos messages. Cette page
-        explique ce qui est collecté et pourquoi.
+        Ceci est le site personnel de {SITE.name}. Je limite la collecte de données au nécessaire pour faire fonctionner le
+        site et répondre à vos messages. Cette page explique ce qui est collecté, pourquoi, et ce que vous pouvez faire.
       </p>
 
-      <h2 class="font-theme_bold text-xl text-head_text">Formulaire de contact</h2>
+      <h2>Formulaire de contact</h2>
       <p>
-        Quand vous envoyez le formulaire de contact, votre nom, votre adresse email, le type de demande et votre message
-        me sont transmis via <LinkBtn link="https://web3forms.com">Web3Forms</LinkBtn>, un service
-        d'acheminement de formulaires. J'utilise ces informations uniquement pour vous répondre.
-        Elles ne sont ajoutées à aucune liste de diffusion et ne sont jamais vendues ni partagées.
+        Quand vous envoyez le formulaire, les champs remplis (nom, e-mail, message et, si vous le souhaitez, votre
+        entreprise, le type de mission, une fourchette de budget et une date de démarrage) sont transmis à ma boîte mail
+        par <a href="https://web3forms.com" class="link">Web3Forms</a>, un service d'envoi de formulaires. Le message indique
+        aussi la page d'où vous venez et, si vous êtes arrivé par un lien de campagne, sa source (par exemple
+        <code>utm_source=linkedin</code>).
+      </p>
+      <p>Je m'en sers uniquement pour vous répondre. Rien n'est ajouté à une liste de diffusion, vendu ou partagé.</p>
+
+      <h2>Mesure d'audience</h2>
+      <p>
+        Si vous l'acceptez dans la bannière cookies, le site charge Google Analytics pour savoir quelles pages sont
+        consultées et quels liens sont utilisés. Google Analytics dépose des cookies et traite votre adresse IP. Il ne se
+        charge pas du tout si vous refusez ou ignorez la bannière. Les fonctions publicitaires et Google Signals sont
+        désactivées.
+      </p>
+      <p>
+        Les outils de mesure ne reçoivent jamais le contenu du formulaire, votre nom ou votre adresse e-mail : seulement des
+        événements comme « un formulaire a été envoyé » ou « le lien de réservation a été cliqué ».
+      </p>
+      {
+        cookieless && (
+          <p>
+            Le site utilise aussi un outil de mesure sans cookies qui compte les pages vues sans stocker de données
+            personnelles ni vous suivre d'un site à l'autre.
+          </p>
+        )
+      }
+      <p>
+        Vous pouvez changer d'avis à tout moment avec le lien « Paramètres cookies » en bas de chaque page, ou en effaçant les
+        données de ce site dans votre navigateur.
       </p>
 
-      <h2 class="font-theme_bold text-xl text-head_text">Statistiques</h2>
+      <h2>Données stockées dans votre navigateur</h2>
+      <ul>
+        <li>Votre choix concernant la mesure d'audience, pour que la bannière ne réapparaisse pas à chaque page.</li>
+        <li>
+          Les informations de campagne (comme <code>utm_source</code>) et la première page visitée, conservées pendant votre
+          session pour être jointes à un message que vous envoyez.
+        </li>
+        <li>Une trace temporaire des messages envoyés, pour éviter d'envoyer deux fois le même message par erreur.</li>
+      </ul>
+      <p>Rien de tout cela ne quitte votre navigateur, sauf si vous envoyez le formulaire.</p>
+
+      <h2>Services tiers</h2>
       <p>
-        Le site utilise Google Analytics pour comprendre quelles pages sont visitées. Google
-        Analytics dépose des cookies et traite votre adresse IP ; vous pouvez vous y opposer avec le
-        <LinkBtn link="https://tools.google.com/dlpage/gaoptout">module de désactivation Google Analytics</LinkBtn>
-        ou en bloquant les cookies dans votre navigateur. Aucune donnée statistique n'est utilisée à
-        des fins publicitaires.
+        La prise de rendez-vous se fait sur Calendly. Les liens de réservation transmettent les informations de campagne
+        ci-dessus et la page d'où vous avez cliqué, pour que je sache quelle page a mené à un appel ; rien d'autre vous
+        concernant n'est ajouté. Les liens vers LinkedIn, GitHub, Upwork, WhatsApp et d'autres services
+        vous emmènent sur ces plateformes, où leurs propres politiques de confidentialité s'appliquent. Les polices et les
+        images sont servies par ce site, pas par des tiers.
       </p>
 
-      <h2 class="font-theme_bold text-xl text-head_text">Liens vers des services tiers</h2>
+      <h2>Vos droits</h2>
       <p>
-        La réservation d'un appel se fait sur Calendly, et les liens vers GitHub, Upwork, LinkedIn,
-        WhatsApp et autres services vous redirigent vers ces plateformes. Chacune applique sa propre
-        politique de confidentialité une fois que vous y êtes.
-      </p>
-
-      <h2 class="font-theme_bold text-xl text-head_text">Vos droits</h2>
-      <p>
-        Vous pouvez me demander à tout moment d'accéder aux données personnelles que je détiens à
-        votre sujet, de les corriger ou de les supprimer (en pratique : vos emails et envois de
-        formulaire). Écrivez-moi à
-        <LinkBtn link={`mailto:${SITE.email}`}>{SITE.email}</LinkBtn> et je m'en occupe.
+        Vous pouvez me demander à tout moment d'accéder à vos données personnelles, de les corriger ou de les supprimer (en
+        pratique : vos e-mails et vos messages envoyés par le formulaire). Écrivez à
+        <a href={`mailto:${CONTACT.email}`} class="link">{CONTACT.email}</a> et je m'en occupe.
       </p>
     </div>
-  </article>
+  </div>
 </BaseLayout>

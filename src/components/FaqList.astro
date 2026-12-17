@@ -1,0 +1,24 @@
+---
+/** Accessible FAQ accordion built on native <details>. */
+import Icon from "./Icon.astro";
+
+interface Props {
+  items: { q: string; a: string }[];
+  class?: string;
+}
+const { items, class: className } = Astro.props;
+---
+
+<div class:list={["divide-y divide-line border-y border-line", className]}>
+  {
+    items.map((f) => (
+      <details class="faq-item group">
+        <summary>
+          <span>{f.q}</span>
+          <Icon name="plus" size={18} class="faq-icon" />
+        </summary>
+        <p class="faq-body">{f.a}</p>
+      </details>
+    ))
+  }
+</div>

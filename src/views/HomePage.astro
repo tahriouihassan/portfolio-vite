@@ -1,187 +1,371 @@
 ---
 import { getCollection } from "astro:content";
+import { Image } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Hero from "../components/Hero.astro";
-import SectionHeading from "../components/SectionHeading.astro";
-import ProjectCard from "../components/ProjectCard.astro";
-import TestimonialCard from "../components/TestimonialCard.astro";
-import CtaSection from "../components/CtaSection.astro";
-import ActionButton from "../components/ActionButton.astro";
-import LinkBtn from "../components/LinkBtn.astro";
+import Button from "../components/Button.astro";
 import Icon from "../components/Icon.astro";
-import { CONTACT, SITE, SOCIALS } from "../consts";
+import AvailabilityBadge from "../components/AvailabilityBadge.astro";
+import SectionHeader from "../components/SectionHeader.astro";
+import ProjectShowcase from "../components/ProjectShowcase.astro";
+import TestimonialCard from "../components/TestimonialCard.astro";
+import CtaBand from "../components/CtaBand.astro";
+import { PROOF, SITE, social } from "../consts";
 import { getLocale, ui, localizePath } from "../i18n";
-import { EXPERIENCE } from "../data/experience";
+import { ENGAGEMENTS } from "../data/engagements";
+import { publicPrice } from "../data/pricing";
+import vfShot from "../assets/featured/visitfootball.png";
+import tfShot from "../assets/featured/tracefox-checkout-testing.png";
 
 const locale = getLocale(Astro.url);
 const t = ui[locale];
-const upworkUrl = SOCIALS.find((s) => s.icon === "upwork")?.url;
+const L = (path: string) => localizePath(path, locale);
 
-const [flagship, ...featured] = (await getCollection("projects"))
-  .filter((p) => p.data.featured && p.data.status === "active")
+const projects = (await getCollection("projects"))
+  .filter((p) => p.data.featured && p.data.status === "active" && p.body.trim().length > 0)
   .sort((a, b) => a.data.order - b.data.order);
-const testimonials = (await getCollection("testimonials"))
-  .filter((r) => r.data.featured)
-  .sort((a, b) => a.data.order - b.data.order);
+const frSlugs = new Set<string>((await getCollection("projects-fr")).map((e) => e.slug));
+const reviews = (await getCollection("testimonials")).filter((r) => r.data.featured).sort((a, b) => a.data.order - b.data.order);
+const upwork = social("upwork");
 
-// The two current roles get full rows; earlier roles collapse into one line.
-const current = EXPERIENCE.slice(0, 2);
-const earlier = EXPERIENCE.slice(2);
-const earlierYears = earlier.flatMap((r) => r.period.en.match(/\d{4}/g) ?? []).map(Number);
-const earlierSpan = earlierYears.length ? `${Math.min(...earlierYears)} – ${Math.max(...earlierYears)}` : "";
-const earlierCompanies = new Intl.ListFormat(locale, { type: "conjunction" }).format(
-  earlier.map((r) => (r.summary ? `${r.company} (${r.summary[locale]})` : r.company))
-);
+// Stats: drop the Upwork figure if it's switched off in consts.
+const stats = t.proof.stats.filter((s) => PROOF.upworkJss !== null || !s.label.includes("Upwork"));
+const [primaryHelp, secondaryHelp] = [t.help.items.slice(0, 2), t.help.items.slice(2)];
 ---
 
 <BaseLayout title={t.meta.home.title || undefined} description={t.meta.home.description}>
-  <div class="flex flex-col gap-20 slg:gap-28">
-    <Hero />
+  <!-- ── HERO ─────────────────────────────────────────────── -->
+  <section class="relative overflow-hidden" aria-labelledby="hero-title">
+    <div
+      class="pointer-events-none absolute inset-0 -z-10 hidden md:block"
+      style="background-image: linear-gradient(rgba(16,24,40,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(16,24,40,0.045) 1px, transparent 1px); background-size: 44px 44px; mask-image: radial-gradient(ellipse 60% 70% at 85% 35%, black 10%, transparent 70%);"
+      aria-hidden="true"
+    >
+    </div>
+    <div class="wrap grid items-center gap-14 pb-10 pt-10 sm:pt-14 lg:grid-cols-12 lg:gap-10 lg:pb-14 lg:pt-20">
+      <div class="flex flex-col gap-7 lg:col-span-7">
+        <AvailabilityBadge />
+        <h1 id="hero-title" class="text-display-xl font-semibold text-ink">
+          {t.hero.h1.split(/(full-stack)/).map((part) => (part === "full-stack" ? <span class="whitespace-nowrap">{part}</span> : part))}
+        </h1>
+        <div class="flex max-w-[38rem] flex-col gap-4">
+          <p class="text-lg leading-relaxed text-ink sm:text-xl sm:leading-relaxed">{t.hero.lead}</p>
+          <p class="text-[0.98rem] leading-relaxed text-ink-2 sm:text-[1.0625rem]">{t.hero.sub}</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <Button href={L("/contact/")} size="lg" arrow>{t.hero.ctaPrimary}</Button>
+          <Button href={L("/projects/")} variant="secondary" size="lg">{t.hero.ctaSecondary}</Button>
+        </div>
+        <ul class="flex flex-wrap gap-x-5 gap-y-2 pt-1 text-sm text-ink-3">
+          {
+            t.hero.facts.map((f, i) => (
+              <li class="inline-flex items-center gap-2">
+                <Icon name={["pin", "globe", "clock", "briefcase"][i] ?? "check"} size={15} class="text-ink-3" />
+                {f}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
 
-    <!-- OWNERSHIP: what I'm accountable for, not a tech list -->
-    <section class="flex flex-col gap-8" aria-labelledby="ownership">
-      <SectionHeading id="ownership" title={t.ownership.heading} sub={t.ownership.sub} />
-      <div class="grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-border_sm bg-border_sm md:grid-cols-2">
-        {
-          t.ownership.items.map((item) => (
-            <div class="flex flex-col gap-3 bg-item_back p-6 slg:p-7">
-              <div class="flex items-center gap-3">
-                <span class="text-link_text_hover">
-                  <Icon name={item.icon} size={20} />
+      <!-- Editorial visual: real screenshots of the two products I lead and built. -->
+      <div class="relative mx-auto w-full max-w-[34rem] pb-10 lg:col-span-5 lg:max-w-none lg:pb-14">
+        <a
+          href={L("/projects/visitfootball/")}
+          class="group relative ml-auto block w-[88%] overflow-hidden rounded-[18px] border border-line bg-[#1F6FE5] shadow-shot"
+          data-track="case_study_click"
+          data-track-label="hero_visitfootball"
+        >
+          <Image
+            src={vfShot}
+            alt={locale === "fr" ? "VisitFootball sur mobile : recherche de matchs et récapitulatif de commande" : "VisitFootball on mobile: match search and a trip order summary"}
+            widths={[480, 720, 960]}
+            sizes="(max-width: 1024px) 85vw, 440px"
+            loading="eager"
+            fetchpriority="high"
+            class="aspect-[4/3.3] h-full w-full object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.02]"
+          />
+          <span class="absolute left-3 top-3 inline-flex flex-col rounded-lg bg-white/95 px-3 py-2 shadow-card backdrop-blur">
+            <span class="text-[0.8125rem] font-semibold text-ink">{t.hero.shots.visitfootball.label}</span>
+            <span class="font-mono text-[0.6875rem] text-ink-3">{t.hero.shots.visitfootball.sub}</span>
+          </span>
+        </a>
+        <a
+          href={L("/projects/tracefox/")}
+          class="group absolute bottom-0 left-0 block w-[64%] overflow-hidden rounded-[14px] border border-line bg-white p-1.5 shadow-shot transition-transform duration-300 ease-out motion-safe:hover:-translate-y-1"
+          data-track="case_study_click"
+          data-track-label="hero_tracefox"
+        >
+          <Image
+            src={tfShot}
+            alt={locale === "fr" ? "Tracefox : un test de checkout en échec qui indique l'étape fautive" : "Tracefox: a failed checkout test that names the failing step"}
+            widths={[400, 640, 800]}
+            sizes="(max-width: 1024px) 55vw, 320px"
+            loading="eager"
+            class="aspect-[16/9] w-full rounded-[9px] object-cover object-left-top"
+          />
+          <span class="flex items-center justify-between gap-2 px-2 pb-1 pt-2">
+            <span class="text-[0.8125rem] font-semibold text-ink">{t.hero.shots.tracefox.label}</span>
+            <span class="font-mono text-[0.6875rem] text-ink-3">{t.hero.shots.tracefox.sub}</span>
+          </span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Audience router: one click to the page written for each visitor. -->
+    <div class="wrap pb-12 sm:pb-14 lg:pb-16">
+      <nav aria-labelledby="router-title" class="flex flex-col gap-3 border-t border-line pt-6 md:flex-row md:items-center md:gap-6">
+        <p id="router-title" class="eyebrow eyebrow-plain shrink-0">{t.hero.router.label}</p>
+        <ul class="flex flex-wrap gap-2">
+          {
+            t.hero.router.items.map((r) => (
+              <li>
+                <a
+                  href={r.href}
+                  hreflang={locale === "fr" ? "en" : undefined}
+                  class="group inline-flex min-h-10 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-medium text-ink-2 transition-colors hover:border-line-strong hover:text-ink"
+                  data-track="audience_route_click"
+                  data-track-label={r.href}
+                >
+                  {r.label}
+                  {locale === "fr" && <span class="font-mono text-[0.6875rem] text-ink-3">(EN)</span>}
+                  <Icon name="arrow-right" size={14} class="text-ink-3 transition-[color,transform] group-hover:translate-x-0.5 group-hover:text-accent" />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+  </section>
+
+  <!-- ── PROOF ────────────────────────────────────────────── -->
+  <section class="border-y border-line bg-surface" aria-labelledby="proof-title">
+    <div class="wrap flex flex-col gap-10 py-10 sm:py-12">
+      <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:gap-12">
+        <h2 id="proof-title" class="eyebrow eyebrow-plain shrink-0 lg:w-44">{t.proof.heading}</h2>
+        <div class="flex flex-1 flex-col gap-6 sm:flex-row sm:items-stretch sm:gap-0">
+          {
+            t.proof.groups.map((g, i) => (
+              <a
+                href={L(g.href)}
+                class:list={[
+                  "group flex flex-col gap-2.5",
+                  i === 0 ? "sm:flex-[3] sm:pr-8" : "sm:flex-1 sm:border-l sm:border-line sm:pl-8",
+                ]}
+              >
+                <span class="flex flex-wrap items-baseline gap-x-6 gap-y-1">
+                  {g.names.map((n) => (
+                    <span class="text-lg font-semibold tracking-tight text-ink-2 transition-colors group-hover:text-ink sm:text-xl">{n}</span>
+                  ))}
                 </span>
-                <h3 class="font-theme_bold text-base text-head_text slg:text-lg">{item.title}</h3>
+                <span class="font-mono text-xs text-ink-3">{g.label}</span>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+      <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-line bg-line lg:grid-cols-4">
+        {
+          stats.map((s) => (
+            <div class="flex flex-col gap-1 bg-white px-5 py-5 sm:px-6">
+              <dt class="order-2 text-sm leading-snug text-ink-3">{s.label}</dt>
+              <dd class="order-1 text-2xl font-semibold tracking-tight text-ink">{s.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <!-- ── WHERE I CAN HELP ─────────────────────────────────── -->
+  <section class="section" aria-labelledby="help-title">
+    <div class="wrap flex flex-col gap-12">
+      <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end" data-reveal>
+        <SectionHeader id="help-title" eyebrow={t.help.eyebrow} title={t.help.heading} lead={t.help.sub} />
+        <a href={L("/services/")} class="arrow-link shrink-0">{t.help.all}<Icon name="arrow-right" size={17} class="arrow" /></a>
+      </div>
+
+      <div class="grid gap-5 md:grid-cols-2" data-reveal>
+        {
+          primaryHelp.map((s) => (
+            <article class="card flex flex-col gap-5 p-6 sm:p-8">
+              <span class="inline-flex h-10 w-10 items-center justify-center rounded-[10px] bg-accent-soft text-accent">
+                <Icon name={s.icon} size={20} />
+              </span>
+              <div class="flex flex-col gap-3">
+                <h3 class="text-xl font-semibold tracking-tight text-ink">{s.title}</h3>
+                <p class="leading-relaxed text-ink-2">{s.body}</p>
               </div>
-              <p class="text-sm leading-relaxed slg:text-base">{item.body}</p>
+              {"signals" in s && s.signals && (
+                <ul class="flex flex-wrap gap-2">
+                  {s.signals.map((sig) => (
+                    <li class="rounded-full border border-line bg-surface px-3 py-1 text-[0.8125rem] text-ink-2">{sig}</li>
+                  ))}
+                </ul>
+              )}
+              <div class="mt-auto flex flex-wrap gap-x-6 gap-y-2 pt-2">
+                {s.links.map((l) => (
+                  <a href={L(l.href)} class="arrow-link">
+                    {l.label}
+                    <Icon name="arrow-right" size={16} class="arrow" />
+                  </a>
+                ))}
+              </div>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="grid gap-x-10 sm:grid-cols-2" data-reveal>
+        {
+          secondaryHelp.map((s) => (
+            <article class="flex gap-4 border-t border-line py-7">
+              <Icon name={s.icon} size={20} class="mt-1 shrink-0 text-accent" />
+              <div class="flex flex-col gap-2">
+                <h3 class="text-lg font-semibold tracking-tight text-ink">{s.title}</h3>
+                <p class="text-[0.9375rem] leading-relaxed text-ink-2">{s.body}</p>
+                <div class="flex flex-wrap gap-x-5 pt-1">
+                  {s.links.map((l) => (
+                    <a href={L(l.href)} class="arrow-link text-sm">
+                      {l.label}
+                      <Icon name="arrow-right" size={15} class="arrow" />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FEATURED WORK ────────────────────────────────────── -->
+  <section class="section border-t border-line bg-surface" aria-labelledby="work-title">
+    <div class="wrap flex flex-col gap-14">
+      <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end" data-reveal>
+        <SectionHeader id="work-title" eyebrow={t.work.eyebrow} title={t.work.heading} lead={t.work.sub} />
+        <a href={L("/projects/")} class="arrow-link shrink-0">{t.work.all}<Icon name="arrow-right" size={17} class="arrow" /></a>
+      </div>
+      <div class="flex flex-col gap-16 lg:gap-24">
+        {
+          projects.map((p, i) => (
+            <div data-reveal>
+              <ProjectShowcase project={p} reverse={i % 2 === 1} translated={frSlugs.has(p.slug)} />
             </div>
           ))
         }
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- SELECTED WORK -->
-    <section class="flex flex-col gap-8" aria-labelledby="work">
-      <SectionHeading id="work" title={t.work.heading} sub={t.work.sub} />
-      {flagship && <ProjectCard project={flagship} wide />}
-      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-        {featured.map((p) => <ProjectCard project={p} />)}
+  <!-- ── AGENCIES ─────────────────────────────────────────── -->
+  <section class="bg-night text-night-text" aria-labelledby="agency-title">
+    <div class="wrap grid gap-12 py-16 sm:py-20 lg:grid-cols-12 lg:gap-16 lg:py-24">
+      <div class="flex flex-col gap-6 lg:col-span-6" data-reveal>
+        <SectionHeader id="agency-title" eyebrow={t.agencies.eyebrow} title={t.agencies.heading} lead={t.agencies.body} inverse />
+        <div class="flex flex-wrap gap-3 pt-2">
+          <Button href="/agencies/" variant="inverse" size="lg" arrow>{t.agencies.cta}</Button>
+          <Button href={`${L("/contact/")}?service=agency`} variant="outline-inverse" size="lg" trackLabel="home_agency">{t.agencies.secondary}</Button>
+        </div>
       </div>
-      <a
-        href={localizePath("/projects", locale)}
-        class="inline-flex w-fit items-center gap-1 font-theme_bold text-sm text-link_text_hover underline-offset-4 hover:underline"
-      >
-        {t.work.all} <Icon name="arrow-right" size={16} />
-      </a>
-    </section>
+      <div class="lg:col-span-6" data-reveal>
+        <ul class="checklist checklist-inverse grid gap-x-8 gap-y-4 rounded-card border border-night-line bg-night-2 p-6 text-[0.9375rem] sm:grid-cols-2 sm:p-8">
+          {t.agencies.points.map((pt) => <li class="leading-relaxed text-white/90">{pt}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
 
-    <!-- EXPERIENCE: the 30-second recruiter scan -->
-    <section class="flex flex-col gap-8" aria-labelledby="experience">
-      <SectionHeading id="experience" title={t.experience.heading} sub={t.experience.sub} />
-      <ol class="flex flex-col">
+  <!-- ── ENGAGEMENTS ──────────────────────────────────────── -->
+  <section class="section" aria-labelledby="engage-title">
+    <div class="wrap flex flex-col gap-12">
+      <div data-reveal>
+        <SectionHeader id="engage-title" eyebrow={t.engagements.eyebrow} title={t.engagements.heading} lead={t.engagements.sub} />
+      </div>
+      <ol class="grid gap-5 md:grid-cols-2 lg:grid-cols-4" data-reveal>
         {
-          current.map((r) => (
-            <li class="grid grid-cols-1 gap-1 border-t border-border_sm py-5 sm:grid-cols-[11rem_1fr] sm:gap-8">
-              <span class="font-theme text-sm text-p_text">{r.period[locale]}</span>
-              <div class="flex flex-col gap-1">
-                <h3 class="font-theme_bold text-base text-head_text slg:text-lg">
-                  {r.href ? (
-                    <a href={localizePath(r.href, locale)} class="hover:text-link_text_hover">
-                      {r.company}
-                    </a>
-                  ) : (
-                    r.company
-                  )}
-                  <span class="font-theme text-p_text"> · {r.role[locale]}</span>
-                </h3>
-                {r.detail && <p class="font-theme text-xs text-p_text">{r.detail}</p>}
-                {r.bullets && <p class="mt-1 max-w-3xl text-sm leading-relaxed slg:text-base">{r.bullets[locale][0]}</p>}
-              </div>
-            </li>
-          ))
-        }
-        {
-          earlier.length > 0 && (
-            <li class="grid grid-cols-1 gap-1 border-y border-border_sm py-5 sm:grid-cols-[11rem_1fr] sm:gap-8">
-              <span class="font-theme text-sm text-p_text">{earlierSpan}</span>
-              <p class="text-sm leading-relaxed slg:text-base">
-                <span class="font-theme_bold text-head_text">{t.experience.earlier}: </span>
-                {t.experience.earlierRole} {earlierCompanies}.
-              </p>
-            </li>
-          )
+          ENGAGEMENTS.map((e, i) => {
+            const price = e.price ? publicPrice(e.price) : null;
+            const isRole = e.key === "role";
+            return (
+              <li class:list={["flex flex-col gap-4 rounded-card border p-6", isRole ? "border-dashed border-line-strong bg-surface" : "border-line bg-white shadow-card"]}>
+                <span class="font-mono text-xs font-medium text-ink-3">{String(i + 1).padStart(2, "0")}</span>
+                <h3 class="text-lg font-semibold tracking-tight text-ink">{e.title[locale]}</h3>
+                <p class="text-[0.9375rem] leading-relaxed text-ink-2">{e.body[locale]}</p>
+                <p class="mt-auto border-t border-line pt-4 text-sm text-ink-3">
+                  <span class="font-medium text-ink-2">{t.engagements.bestFor}:</span> {e.bestFor[locale]}
+                  {price && <span class="mt-1 block font-medium text-ink">{price}</span>}
+                </p>
+                <a href={L(e.href)} class="arrow-link text-sm">
+                  {e.cta[locale]}
+                  <Icon name="arrow-right" size={15} class="arrow" />
+                </a>
+              </li>
+            );
+          })
         }
       </ol>
-      <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
-        <ActionButton link={t.resumeHref} variant="primary" event="resume_click" eventLabel="home_experience">
-          {t.experience.cta} <Icon name="arrow-right" size={18} />
-        </ActionButton>
-        <a
-          href={SITE.resumePdf}
-          download
-          data-event="resume_pdf_download"
-          data-event-label="home_experience"
-          class="inline-flex items-center gap-2 rounded-md border border-link_border bg-btn_back px-4 py-2.5 font-theme_bold text-sm text-btn_text transition-colors hover:bg-item_hover_back slg:px-5 slg:py-3 slg:text-base"
-        >
-          <Icon name="download" size={18} />{t.experience.pdf}
-        </a>
-        <ActionButton link={`${localizePath("/about", locale)}#experience`} variant="ghost">
-          {t.experience.secondary} <Icon name="arrow-right" size={16} />
-        </ActionButton>
-      </div>
-    </section>
+      <p class="max-w-3xl text-sm leading-relaxed text-ink-3" data-reveal>{t.engagements.pricingNote}</p>
+    </div>
+  </section>
 
-    <!-- TWO PATHS: employers and clients -->
-    <section class="flex flex-col gap-8" aria-labelledby="paths">
-      <SectionHeading id="paths" title={t.paths.heading} />
-      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <div class="flex flex-col gap-4 rounded-lg border border-border_sm bg-item_back p-6 slg:p-8">
-          <span class="kicker flex items-center gap-2"><Icon name="briefcase" size={16} />{t.paths.employer.kicker}</span>
-          <h3 class="font-theme_bold text-xl text-head_text">{t.paths.employer.title}</h3>
-          <p class="text-sm leading-relaxed slg:text-base">{t.paths.employer.body}</p>
-          <div class="mt-auto flex flex-wrap items-center gap-x-5 gap-y-3 pt-2">
-            <ActionButton link={t.resumeHref} variant="primary" event="resume_click" eventLabel="home_path">
-              {t.paths.employer.cta} <Icon name="arrow-right" size={18} />
-            </ActionButton>
-            <ActionButton link={t.paths.employer.secondaryHref} variant="ghost">
-              {t.paths.employer.secondary} <Icon name="arrow-right" size={16} />
-            </ActionButton>
-          </div>
-        </div>
-        <div class="flex flex-col gap-4 rounded-lg border border-border_sm bg-item_back p-6 slg:p-8">
-          <span class="kicker flex items-center gap-2"><Icon name="layers" size={16} />{t.paths.client.kicker}</span>
-          <h3 class="font-theme_bold text-xl text-head_text">{t.paths.client.title}</h3>
-          <p class="text-sm leading-relaxed slg:text-base">{t.paths.client.body}</p>
-          <div class="mt-auto flex flex-wrap items-center gap-x-5 gap-y-3 pt-2">
-            <ActionButton link={localizePath("/services", locale)} variant="primary" event="services_click" eventLabel="home_path">
-              {t.paths.client.cta} <Icon name="arrow-right" size={18} />
-            </ActionButton>
-            <ActionButton link={CONTACT.bookingUrl} variant="ghost" event="book_call_click" eventLabel="home_path">
-              <Icon name="calendar" size={16} />{t.paths.client.secondary}
-            </ActionButton>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    {
-      testimonials.length > 0 && (
-        <section class="flex flex-col gap-8" aria-labelledby="reviews">
-          <div class="flex flex-col gap-3">
-            <SectionHeading id="reviews" title={t.reviews.heading} />
-            {upworkUrl && (
-              <p class="max-w-2xl text-base leading-relaxed">
-                {t.reviews.subBefore} <LinkBtn link={upworkUrl}>{t.reviews.subLink}</LinkBtn>{t.reviews.subAfter}
+  <!-- ── REVIEWS ──────────────────────────────────────────── -->
+  {
+    reviews.length > 0 && (
+      <section class="section border-t border-line bg-surface" aria-labelledby="reviews-title">
+        <div class="wrap flex flex-col gap-12">
+          <div data-reveal>
+            <SectionHeader id="reviews-title" eyebrow={t.reviews.eyebrow} title={t.reviews.heading}>
+              <p class="lead">
+                {t.reviews.subBefore}{" "}
+                <a href={upwork.url} target="_blank" rel="noopener noreferrer" class="link">{t.reviews.subLink}</a>{t.reviews.subAfter}
               </p>
-            )}
+            </SectionHeader>
           </div>
-          <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
-            {testimonials.map((r) => (
+          <div class="grid gap-5 lg:grid-cols-3" data-reveal>
+            {reviews.map((r) => (
               <TestimonialCard {...r.data} />
             ))}
           </div>
-        </section>
-      )
-    }
+        </div>
+      </section>
+    )
+  }
 
-    <CtaSection />
-  </div>
+  <!-- ── ABOUT PREVIEW ────────────────────────────────────── -->
+  <section class="section" aria-labelledby="about-title">
+    <div class="wrap grid gap-10 lg:grid-cols-12 lg:gap-16" data-reveal>
+      <div class="flex flex-col gap-6 lg:col-span-5">
+        <SectionHeader id="about-title" eyebrow={t.aboutPreview.eyebrow} title={t.aboutPreview.heading} />
+        <dl class="grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-6 text-sm">
+          <div>
+            <dt class="font-mono text-xs uppercase tracking-[0.08em] text-ink-3">{locale === "fr" ? "Basé" : "Based"}</dt>
+            <dd class="mt-1 text-ink">{locale === "fr" ? "Maroc, UTC+1" : "Morocco, UTC+1"}</dd>
+          </div>
+          <div>
+            <dt class="font-mono text-xs uppercase tracking-[0.08em] text-ink-3">{locale === "fr" ? "Expérience" : "Experience"}</dt>
+            <dd class="mt-1 text-ink">{SITE.experienceYears} {locale === "fr" ? "ans" : "years"}</dd>
+          </div>
+          <div>
+            <dt class="font-mono text-xs uppercase tracking-[0.08em] text-ink-3">{locale === "fr" ? "Langues" : "Languages"}</dt>
+            <dd class="mt-1 text-ink">{locale === "fr" ? "Arabe, anglais, français" : "Arabic, English, French"}</dd>
+          </div>
+          <div>
+            <dt class="font-mono text-xs uppercase tracking-[0.08em] text-ink-3">{locale === "fr" ? "Depuis 2021" : "Since 2021"}</dt>
+            <dd class="mt-1 text-ink">{locale === "fr" ? "Lead developer" : "Lead developer"}</dd>
+          </div>
+        </dl>
+      </div>
+      <div class="flex flex-col gap-5 lg:col-span-7 lg:pt-10">
+        {t.aboutPreview.paragraphs.map((p) => <p class="text-[1.0625rem] leading-[1.75] text-ink-2">{p}</p>)}
+        <div class="flex flex-wrap gap-x-6 gap-y-3 pt-2">
+          <a href={L("/about/")} class="arrow-link">{t.aboutPreview.cta}<Icon name="arrow-right" size={17} class="arrow" /></a>
+          <a href="/resume/" class="arrow-link">{t.aboutPreview.resume}<Icon name="arrow-right" size={17} class="arrow" /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand trackLabel="home_cta" />
 </BaseLayout>

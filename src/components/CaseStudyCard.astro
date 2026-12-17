@@ -1,0 +1,43 @@
+---
+/** Compact case-study link card with a real screenshot. */
+import type { CollectionEntry } from "astro:content";
+import ProjectImage from "./ProjectImage.astro";
+import Icon from "./Icon.astro";
+import { getLocale, ui, resolveProject, localizePath } from "../i18n";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+  translated?: boolean;
+  /** Image beside the text from md up: use when the card is alone in its row. */
+  wide?: boolean;
+}
+const { project, translated = false, wide = false } = Astro.props;
+const locale = getLocale(Astro.url);
+const t = ui[locale];
+const p = resolveProject(project.data, locale);
+const href = localizePath(`/projects/${project.slug}/`, translated ? locale : "en");
+const fill = project.data.imageStyle === "fill";
+---
+
+<a href={href} class:list={["card-link group flex h-full flex-col overflow-hidden", wide && "md:flex-row"]} data-track="case_study_click" data-track-label={`card:${project.slug}`}>
+  <div class:list={["border-b border-line", wide && "md:w-1/2 md:shrink-0 md:border-b-0 md:border-r", fill ? "bg-[#1F6FE5]" : "bg-surface p-4"]}>
+    <ProjectImage
+      image={project.data.image}
+      title={project.data.title}
+      alt={p.imageAlt}
+      class:list={[fill ? "aspect-[16/9] rounded-none border-0" : "aspect-[16/9] shadow-card"]}
+      position={fill ? "object-center" : "object-left-top"}
+      sizes={wide ? "(max-width: 768px) 100vw, 560px" : "(max-width: 768px) 100vw, 400px"}
+      widths={[400, 800]}
+    />
+  </div>
+  <div class:list={["flex flex-1 flex-col gap-2 p-5", wide && "md:justify-center md:p-8"]}>
+    {p.relationship && <span class="font-mono text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-ink-3">{p.relationship}</span>}
+    <span class="text-lg font-semibold tracking-tight text-ink">{project.data.title}</span>
+    <span class="text-[0.9375rem] leading-relaxed text-ink-2">{p.description}</span>
+    <span class:list={["arrow-link pt-2 text-sm", wide ? "mt-auto md:mt-2" : "mt-auto"]}>
+      {t.readCaseStudy}
+      <Icon name="arrow-right" size={15} class="arrow" />
+    </span>
+  </div>
+</a>

@@ -1,0 +1,31 @@
+---
+/** Eyebrow + heading + optional lead for a page section. */
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  id?: string;
+  as?: "h1" | "h2";
+  align?: "left" | "center";
+  /** Light text for dark bands. */
+  inverse?: boolean;
+  class?: string;
+}
+const { eyebrow, title, lead, id, as: Tag = "h2", align = "left", inverse = false, class: className } = Astro.props;
+---
+
+<div class:list={["flex flex-col gap-4", align === "center" ? "mx-auto max-w-2xl items-center text-center" : "max-w-2xl", className]}>
+  {eyebrow && <p class:list={["eyebrow", inverse && "!text-night-muted"]}>{eyebrow}</p>}
+  <Tag
+    id={id}
+    class:list={[
+      "font-semibold",
+      Tag === "h1" ? "text-display-lg" : "text-display-md",
+      inverse ? "!text-white" : "text-ink",
+    ]}
+  >
+    {title}
+  </Tag>
+  {lead && <p class:list={["lead", inverse && "!text-night-text"]}>{lead}</p>}
+  <slot />
+</div>

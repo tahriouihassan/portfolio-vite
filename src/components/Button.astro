@@ -1,0 +1,70 @@
+---
+/**
+ * Link styled as a button. External links open in a new tab.
+ * `track` names the analytics event sent on click (see src/scripts/analytics.ts);
+ * links to Calendly, email, WhatsApp, LinkedIn and GitHub are tracked automatically.
+ */
+import Icon from "./Icon.astro";
+import { getLocale } from "../i18n";
+
+interface Props {
+  href: string;
+  variant?: "primary" | "secondary" | "dark" | "inverse" | "outline-inverse" | "ghost";
+  size?: "sm" | "md" | "lg";
+  /** Icon before the label. */
+  icon?: string;
+  /** Arrow after the label. */
+  arrow?: boolean;
+  external?: boolean;
+  track?: string;
+  trackLabel?: string;
+  class?: string;
+  download?: boolean;
+  [key: `data-${string}`]: string | undefined;
+}
+
+const {
+  href,
+  variant = "primary",
+  size = "md",
+  icon,
+  arrow = false,
+  external,
+  track,
+  trackLabel,
+  class: className,
+  download,
+  ...rest
+} = Astro.props;
+
+// Full class names, not `btn-${variant}`: Tailwind only keeps classes it can
+// find written out in the source, so built strings get purged from the CSS.
+const VARIANTS = {
+  primary: "btn-primary",
+  secondary: "btn-secondary",
+  dark: "btn-dark",
+  inverse: "btn-inverse",
+  "outline-inverse": "btn-outline-inverse",
+  ghost: "btn-ghost",
+} as const;
+const SIZES = { sm: "btn-sm", md: "", lg: "btn-lg" } as const;
+
+const isExternal = external ?? /^https?:\/\//.test(href);
+const newTab = getLocale(Astro.url) === "fr" ? " (nouvel onglet)" : " (opens in a new tab)";
+---
+
+<a
+  href={href}
+  target={isExternal ? "_blank" : undefined}
+  rel={isExternal ? "noopener noreferrer" : undefined}
+  download={download}
+  data-track={track}
+  data-track-label={trackLabel}
+  class:list={["btn", VARIANTS[variant], SIZES[size], className]}
+  {...rest}
+>
+  {icon && <Icon name={icon} size={size === "sm" ? 16 : 18} />}
+  <slot />
+  {arrow && <Icon name="arrow-right" size={size === "sm" ? 15 : 17} class="arrow" />}
+  {isExternal && <span class="sr-only">{newTab}</span>}
+</a>

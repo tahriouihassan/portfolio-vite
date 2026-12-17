@@ -12,6 +12,10 @@ interface Props {
   /** Load immediately (use for the largest image above the fold). */
   eager?: boolean;
   sizes?: string;
+  widths?: number[];
+  /** object-position for cropping. */
+  position?: string;
+  fit?: "cover" | "contain";
 }
 const {
   image,
@@ -19,33 +23,33 @@ const {
   alt,
   class: className = "aspect-video",
   eager = false,
-  sizes = "(max-width: 978px) 100vw, 50vw",
+  sizes = "(max-width: 1024px) 100vw, 50vw",
+  widths = [480, 800, 1200, 1600],
+  position = "object-top",
+  fit = "cover",
 } = Astro.props;
 ---
 
 {
   image ? (
-    <div class:list={["w-full overflow-hidden rounded-lg border border-border_sm bg-item_back", className]}>
+    <div class:list={["w-full overflow-hidden rounded-card border border-line bg-surface", className]}>
       <Image
         src={image}
         alt={alt ?? `${title} screenshot`}
-        widths={[400, 800, 1200]}
+        widths={widths.filter((w) => w <= image.width)}
         sizes={sizes}
-        class="h-full w-full object-cover object-top"
+        class:list={["h-full w-full", fit === "cover" ? "object-cover" : "object-contain", position]}
         loading={eager ? "eager" : "lazy"}
         fetchpriority={eager ? "high" : undefined}
+        decoding={eager ? "sync" : "async"}
       />
     </div>
   ) : (
     <div
-      class:list={[
-        "relative flex w-full items-center justify-center overflow-hidden rounded-lg border border-border_sm bg-item_back",
-        className,
-      ]}
+      class:list={["relative flex w-full items-center justify-center overflow-hidden rounded-card border border-line bg-surface", className]}
       aria-hidden="true"
     >
-      <div class="absolute inset-x-0 top-0 h-1 bg-topbar opacity-80" />
-      <span class="px-6 text-center font-theme_bold text-xl text-head_text/80 slg:text-2xl">{title}</span>
+      <span class="px-6 text-center text-xl font-semibold tracking-tight text-ink-3">{title}</span>
     </div>
   )
 }

@@ -1,11 +1,11 @@
 {
-  "name": "Hassan Tahrioui, Technical Lead & Senior Full-Stack Engineer",
+  "name": "Hassan Tahrioui, Senior Full-Stack Engineer & Technical Lead",
   "short_name": "Tahrioui",
   "icons": [
     { "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png" }
   ],
-  "theme_color": "#202026",
-  "background_color": "#202026",
+  "theme_color": "#FFFFFF",
+  "background_color": "#FFFFFF",
   "display": "standalone"
 }

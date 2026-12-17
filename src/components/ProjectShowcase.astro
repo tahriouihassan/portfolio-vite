@@ -1,0 +1,117 @@
+---
+/**
+ * Editorial project presentation: large visual beside the story.
+ * Used for case studies on the homepage and the Work page.
+ */
+import type { CollectionEntry } from "astro:content";
+import ProjectImage from "./ProjectImage.astro";
+import StageBadge from "./StageBadge.astro";
+import Icon from "./Icon.astro";
+import { getLocale, ui, localizePath, resolveProject } from "../i18n";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+  /** Image on the right instead of the left (alternating layouts). */
+  reverse?: boolean;
+  /** French case study exists for this slug. */
+  translated?: boolean;
+  headingLevel?: "h2" | "h3";
+  eager?: boolean;
+}
+const { project, reverse = false, translated = false, headingLevel: H = "h3", eager = false } = Astro.props;
+const locale = getLocale(Astro.url);
+const t = ui[locale];
+const { data, slug } = project;
+const p = resolveProject(data, locale);
+const href = localizePath(`/projects/${slug}/`, translated ? locale : "en");
+const domain = data.link ? new URL(data.link).hostname.replace(/^www\./, "") : null;
+const fill = data.imageStyle === "fill";
+---
+
+<article class="grid items-center gap-8 lg:grid-cols-12 lg:gap-14">
+  <a
+    href={href}
+    data-track="case_study_click"
+    data-track-label={slug}
+    tabindex="-1"
+    aria-hidden="true"
+    class:list={[
+      "group block lg:col-span-7",
+      reverse && "lg:order-2",
+    ]}
+  >
+    <div
+      class:list={[
+        "overflow-hidden rounded-[18px] border border-line transition-[box-shadow,transform] duration-300 ease-out group-hover:shadow-lift",
+        fill ? "bg-[#1F6FE5]" : "bg-surface p-4 sm:p-8",
+      ]}
+    >
+      <ProjectImage
+        image={data.image}
+        title={data.title}
+        alt={p.imageAlt}
+        eager={eager}
+        class:list={[
+          fill ? "aspect-[4/3] rounded-none border-0" : "aspect-[16/10] shadow-shot",
+          "transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.015]",
+        ]}
+        position={fill ? "object-center" : "object-left-top"}
+        sizes="(max-width: 1024px) 100vw, 680px"
+      />
+    </div>
+  </a>
+
+  <div class:list={["flex flex-col gap-5 lg:col-span-5", reverse && "lg:order-1"]}>
+    <div class="flex flex-wrap items-center gap-3">
+      {p.relationship && <span class="eyebrow">{p.relationship}</span>}
+      <StageBadge stage={data.stage} />
+    </div>
+    <div class="flex flex-col gap-2">
+      <H class="text-display-sm font-semibold text-ink">
+        <a href={href} class="transition-colors hover:text-accent" data-track="case_study_click" data-track-label={slug}>{data.title}</a>
+      </H>
+      {(p.role || p.year) && <p class="text-sm text-ink-3">{[p.role, p.year].filter(Boolean).join(" · ")}</p>}
+    </div>
+    {p.glance && <p class="text-[0.98rem] leading-relaxed text-ink-2">{p.glance.problem}</p>}
+    {
+      p.highlights.length > 0 && (
+        <div class="flex flex-col gap-2.5">
+          <h4 class="font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink-3">{t.work.delivered}</h4>
+          <ul class="checklist flex flex-col gap-2 text-[0.9375rem] leading-relaxed text-ink-2">
+            {p.highlights.map((h) => <li>{h}</li>)}
+          </ul>
+        </div>
+      )
+    }
+    {
+      p.outcome && (
+        <p class="border-l-2 border-accent pl-4 text-[0.9375rem] leading-relaxed text-ink">
+          <span class="sr-only">{t.work.outcome}: </span>
+          {p.outcome}
+        </p>
+      )
+    }
+    {data.tech.length > 0 && <p class="tech">{data.tech.slice(0, 6).join(" · ")}</p>}
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-3 pt-1">
+      <a href={href} class="arrow-link" data-track="case_study_click" data-track-label={slug}>
+        {t.readCaseStudy}
+        <Icon name="arrow-right" size={17} class="arrow" />
+        <span class="sr-only">: {data.title}</span>
+      </a>
+      {
+        data.link && domain && (
+          <a
+            href={data.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-project={slug}
+            class="inline-flex items-center gap-1.5 text-[0.9375rem] text-ink-2 underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink"
+          >
+            {domain}
+            <Icon name="arrow-up-right" size={15} />
+          </a>
+        )
+      }
+    </div>
+  </div>
+</article>

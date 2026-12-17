@@ -1,28 +1,42 @@
-# Hassan Tahrioui | Technical Lead & Senior Full-Stack Engineer
+# Hassan Tahrioui | Senior Full-Stack Engineer & Technical Lead
 
-> Hassan Tahrioui is a technical lead and senior full-stack engineer based in Morocco, working remotely with European teams (CET-aligned, with overlap for US East Coast mornings). He has 9+ years of experience building and running commercial web software in Laravel/PHP, Next.js/React, Vue/Nuxt and Node.js, with PostgreSQL, Redis and production infrastructure. The site is available in English and French (/fr/).
+> Hassan Tahrioui is a senior full-stack engineer and technical lead based in Morocco, working remotely with European teams (UTC+1, aligned with Central European working hours, with overlap for US East Coast mornings). He has 9+ years of experience building and running commercial web software in Laravel/PHP, Next.js/React, Vue/Nuxt and Node.js, with PostgreSQL, Redis and production infrastructure. The main pages are in English; some are also in French (/fr/).
 
 ## Current work
 
 - Since 2021: Lead Full-Stack Developer for a group of football ticketing and travel brands (VisitFootball, Voetbaltrips, Voetbaltickets.nl and TrustedSeats). Responsible for technical direction, the release workflow, coordinating developers and production, while staying hands-on. Stack: Next.js, TypeScript, Strapi v4, Nuxt, PostgreSQL, Redis, Cloudflare, Nginx, Vercel, DigitalOcean. He is not the sole author of these platforms; they are built by a team.
-- Since 2025: founder and solo developer of Tracefox (https://tracefox.co), a live SaaS for automated checkout testing aimed at ecommerce stores and the agencies that manage them.
-- In development: Store Recast, a service for moving WooCommerce stores to a hosted ecommerce platform. Not yet launched.
+- Since 2025: founder and solo developer of Tracefox (https://tracefox.co), a live SaaS for automated checkout testing aimed at e-commerce stores and the agencies that manage them. Stack: Next.js, TypeScript, PostgreSQL (Prisma), Playwright, BullMQ and Redis workers, Stripe, Railway.
+- In development: Store Recast, a service for moving WooCommerce stores to a hosted e-commerce platform. Not yet launched.
 
-## Availability
+## Working with him
 
-- Open to the right long-term role with a remote-first product team: Senior Full-Stack Engineer, Technical Lead or founding engineer. Based in Morocco.
-- Takes on a small number of consulting engagements: architecture reviews, production stabilization and takeovers, checkout/payments/integrations, multi-brand and multilingual platforms, SaaS builds, and fractional technical leadership for Laravel and Next.js products. Pricing is quoted per engagement after a scoping call; there are no published rates.
+- Independent consultant for agencies, SaaS founders and product companies: existing Laravel and Next.js applications, agency development support (white-label available by agreement), SaaS development, e-commerce and payments, production troubleshooting, and part-time technical leadership.
+- Engagements: fixed-scope projects, ongoing monthly development, technical reviews and assessments. Pricing is agreed per engagement; there are no published rates.
+- Open to the right long-term role with a remote-first product team.
 
 ## Key pages
 
 - [Home](https://www.tahrioui.me/)
-- [About and experience](https://www.tahrioui.me/about/)
+- [About and career timeline](https://www.tahrioui.me/about/)
 - [Resume](https://www.tahrioui.me/resume/) ([PDF](https://www.tahrioui.me/Hassan-Tahrioui-Resume.pdf))
 - [Services](https://www.tahrioui.me/services/)
+- [For digital agencies](https://www.tahrioui.me/agencies/)
+- [For SaaS founders](https://www.tahrioui.me/for-founders/)
 - [Work and case studies](https://www.tahrioui.me/projects/)
 - [VisitFootball case study](https://www.tahrioui.me/projects/visitfootball/)
 - [Tracefox case study](https://www.tahrioui.me/projects/tracefox/)
+- [OpenMatch case study](https://www.tahrioui.me/projects/openmatch/)
 - [Contact and FAQ](https://www.tahrioui.me/contact/)
+
+## Services
+
+- [Laravel developer](https://www.tahrioui.me/laravel-developer/)
+- [Next.js developer](https://www.tahrioui.me/nextjs-developer/)
+- [Laravel application rescue](https://www.tahrioui.me/laravel-rescue/)
+- [Website and application maintenance](https://www.tahrioui.me/website-maintenance/)
+- [Checkout audit](https://www.tahrioui.me/checkout-audit/)
+- [Next.js performance](https://www.tahrioui.me/nextjs-performance/)
+- [Fractional technical lead](https://www.tahrioui.me/fractional-technical-lead/)
 
 ## Profiles
 

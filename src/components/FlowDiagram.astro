@@ -1,0 +1,66 @@
+---
+/**
+ * Simplified, conceptual architecture diagram: tiers from top to bottom,
+ * each with one or more nodes. HTML + CSS only (no images, no JS), so it
+ * stays crisp, accessible and translatable.
+ * Keep it conceptual: no hostnames, internal URLs or private infrastructure.
+ */
+interface Node {
+  title: string;
+  detail?: string;
+  /** Highlight the node (e.g. what I own or built). */
+  accent?: boolean;
+}
+interface Tier {
+  label: string;
+  nodes: Node[];
+}
+interface Props {
+  tiers: Tier[];
+  caption?: string;
+  /** Accessible name for the figure. */
+  label: string;
+}
+const { tiers, caption, label } = Astro.props;
+---
+
+<figure class="not-prose my-10 overflow-hidden rounded-card border border-line bg-surface" aria-label={label}>
+  <div
+    class="p-4 sm:p-6"
+    style="background-image: radial-gradient(rgba(16,24,40,0.07) 1px, transparent 1px); background-size: 16px 16px;"
+  >
+    <ol class="flex flex-col">
+      {
+        tiers.map((tier, i) => (
+          <li class="flex flex-col">
+            {i > 0 && (
+              <div class="flex h-7 items-center justify-center" aria-hidden="true">
+                <svg width="12" height="28" viewBox="0 0 12 28" class="text-ink-3/70">
+                  <path d="M6 0v22" stroke="currentColor" stroke-width="1.25" stroke-dasharray="3 3" />
+                  <path d="M1.5 19.5 6 25l4.5-5.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+            )}
+            <div class="grid gap-2 sm:grid-cols-[7.5rem_1fr] sm:items-center sm:gap-4">
+              <span class="font-mono text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-ink-3">{tier.label}</span>
+              <ul class="flex flex-wrap gap-2">
+                {tier.nodes.map((n) => (
+                  <li
+                    class:list={[
+                      "min-w-[9rem] flex-1 rounded-[10px] border px-3.5 py-2.5 shadow-xs",
+                      n.accent ? "border-accent/40 bg-white ring-2 ring-accent/10" : "border-line bg-white",
+                    ]}
+                  >
+                    <span class="block text-sm font-semibold leading-snug text-ink">{n.title}</span>
+                    {n.detail && <span class="mt-0.5 block text-[0.8125rem] leading-snug text-ink-3">{n.detail}</span>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+  {caption && <figcaption class="!mt-0 border-t border-line bg-white px-4 py-3 text-[0.8125rem] text-ink-3 sm:px-6">{caption}</figcaption>}
+</figure>

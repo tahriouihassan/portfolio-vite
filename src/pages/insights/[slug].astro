@@ -1,0 +1,116 @@
+---
+/**
+ * One Insights article. Drafts are only built in `npm run dev`; in a
+ * production build they don't exist, so they can't leak or be indexed.
+ */
+import { getCollection, type CollectionEntry } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import RelatedLinks from "../../components/RelatedLinks.astro";
+import CaseStudyCard from "../../components/CaseStudyCard.astro";
+import CtaBand from "../../components/CtaBand.astro";
+import { publishedInsights, readingTime } from "../../lib/insights";
+import { abs, PERSON_ID } from "../../lib/seo";
+import { SITE } from "../../consts";
+
+export async function getStaticPaths() {
+  const posts = publishedInsights(await getCollection("insights"));
+  return posts.map((post) => ({ params: { slug: post.slug }, props: { post } }));
+}
+
+interface Props {
+  post: CollectionEntry<"insights">;
+}
+const { post } = Astro.props;
+const { Content } = await post.render();
+const d = post.data;
+const path = `/insights/${post.slug}/`;
+const crumbs = [
+  { name: "Insights", href: "/insights/" },
+  { name: d.title, href: path },
+];
+const fmt = (x: Date) => x.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+const projects = (await getCollection("projects")).filter((p) => d.relatedCaseStudies.includes(p.slug));
+
+const jsonLd = [
+  {
+    "@type": "Article",
+    "@id": `${abs(path)}#article`,
+    headline: d.title,
+    description: d.description,
+    url: abs(path),
+    mainEntityOfPage: abs(path),
+    inLanguage: "en",
+    articleSection: d.category,
+    author: { "@id": PERSON_ID },
+    publisher: { "@id": PERSON_ID },
+    image: abs("/og.png"),
+    ...(d.publishedAt ? { datePublished: d.publishedAt.toISOString() } : {}),
+    ...(d.updatedAt ? { dateModified: d.updatedAt.toISOString() } : {}),
+  },
+];
+---
+
+<BaseLayout title={d.title} description={d.description} article breadcrumbs={crumbs} alternate={null} jsonLd={jsonLd} noindex={d.draft}>
+  <article>
+    <header class="border-b border-line bg-surface">
+      <div class="wrap flex flex-col gap-6 pb-12 pt-8 sm:pt-10">
+        <Breadcrumbs items={crumbs} />
+        <div class="mx-auto flex w-full max-w-[42rem] flex-col gap-5 pt-4">
+          <p class="eyebrow">{d.category}</p>
+          <h1 class="text-display-lg font-semibold text-ink">{d.title}</h1>
+          <p class="lead">{d.description}</p>
+          <p class="flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs text-ink-3">
+            <span>{SITE.name}</span>
+            <span aria-hidden="true">·</span>
+            {d.publishedAt ? <time datetime={d.publishedAt.toISOString()}>{fmt(d.publishedAt)}</time> : <span class="text-warning">Draft</span>}
+            {
+              d.updatedAt && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    Updated <time datetime={d.updatedAt.toISOString()}>{fmt(d.updatedAt)}</time>
+                  </span>
+                </>
+              )
+            }
+            <span aria-hidden="true">·</span>
+            <span>{readingTime(post.body)} min read</span>
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap py-14 sm:py-16">
+      <div class="prose-body mx-auto max-w-[42rem]">
+        <Content />
+      </div>
+    </div>
+  </article>
+
+  {
+    (d.relatedServices.length > 0 || projects.length > 0) && (
+      <section class="section-tight border-t border-line bg-surface">
+        <div class="wrap flex flex-col gap-14">
+          {d.relatedServices.length > 0 && <RelatedLinks slugs={d.relatedServices} heading="If this sounds like your situation" />}
+          {projects.length > 0 && (
+            <div class="flex flex-col gap-6">
+              <h2 class="text-display-sm font-semibold text-ink">Related case studies</h2>
+              <ul class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {projects.map((p) => (
+                  <li>
+                    <CaseStudyCard project={p} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </section>
+    )
+  }
+
+  <div class="pt-16 sm:pt-20">
+    <CtaBand trackLabel={`insight:${post.slug}`} />
+  </div>
+</BaseLayout>

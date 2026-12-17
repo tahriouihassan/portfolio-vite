@@ -1,0 +1,250 @@
+---
+/**
+ * Template for every dedicated service page (/laravel-rescue/, …).
+ * Content lives in src/data/services/<slug>.ts.
+ */
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import Button from "../components/Button.astro";
+import Icon from "../components/Icon.astro";
+import AvailabilityBadge from "../components/AvailabilityBadge.astro";
+import FaqList from "../components/FaqList.astro";
+import CaseStudyCard from "../components/CaseStudyCard.astro";
+import RelatedLinks from "../components/RelatedLinks.astro";
+import CtaBand from "../components/CtaBand.astro";
+import InlineCta from "../components/InlineCta.astro";
+import ReviewsBlock from "../components/ReviewsBlock.astro";
+import type { ServicePage } from "../data/services";
+import { PRICING, publicPrice, priceLine } from "../data/pricing";
+import { CONTACT, SITE } from "../consts";
+import { faqLd, serviceLd, webPageLd } from "../lib/seo";
+
+interface Props {
+  service: ServicePage;
+}
+const { service: s } = Astro.props;
+const path = `/${s.slug}/`;
+const contactHref = `/contact/?service=${s.contactService}`;
+const crumbs = [
+  { name: "Services", href: "/services/" },
+  { name: s.name, href: path },
+];
+const price = publicPrice(s.price);
+const caseStudies = (await getCollection("projects"))
+  .filter((p) => s.caseStudies.includes(p.slug))
+  .sort((a, b) => s.caseStudies.indexOf(a.slug) - s.caseStudies.indexOf(b.slug));
+
+const jsonLd = [
+  webPageLd({ path, name: s.seo.title, description: s.seo.description }),
+  serviceLd({
+    name: s.name,
+    description: s.seo.description,
+    path,
+    serviceType: s.hero.eyebrow,
+    price: PRICING[s.price].public ? PRICING[s.price].from : null,
+  }),
+  faqLd(s.faq),
+];
+---
+
+<BaseLayout
+  title={s.seo.title}
+  description={s.seo.description}
+  breadcrumbs={crumbs}
+  jsonLd={jsonLd}
+  alternate={null}
+  pageEvent="service_view"
+  pageLabel={s.slug}
+  image={`/og/${s.slug}.png`}
+>
+  <!-- Hero -->
+  <section class="border-b border-line bg-surface">
+    <div class="wrap grid gap-12 pb-14 pt-8 sm:pb-16 sm:pt-10 lg:grid-cols-12 lg:gap-14 lg:pb-20">
+      <div class="flex flex-col gap-6 lg:col-span-7">
+        <Breadcrumbs items={crumbs} />
+        <p class="eyebrow mt-2">{s.hero.eyebrow}</p>
+        <h1 class="text-display-lg font-semibold text-ink">{s.hero.h1}</h1>
+        <p class="lead max-w-2xl">{s.hero.lead}</p>
+        <div class="flex flex-wrap gap-3 pt-1">
+          <Button href={contactHref} size="lg" arrow>{s.hero.cta}</Button>
+          <Button href={CONTACT.bookingUrl} variant="secondary" size="lg" icon="calendar" track="book_call_click" trackLabel={`service:${s.slug}`}>
+            Book a call
+          </Button>
+        </div>
+      </div>
+      <aside class="flex flex-col gap-5 self-end lg:col-span-5">
+        <div class="card flex flex-col gap-5 p-6">
+          <div class="flex flex-col gap-1">
+            <span class="font-mono text-xs uppercase tracking-[0.08em] text-ink-3">Start with</span>
+            <span class="text-lg font-semibold text-ink">{s.entryOffer}</span>
+            <span class="text-sm text-ink-2">{price ?? priceLine(s.price)}</span>
+          </div>
+          <ul class="flex flex-col gap-3 border-t border-line pt-5 text-sm text-ink-2">
+            <li class="flex items-start gap-3"><Icon name="clock" size={17} class="mt-0.5 shrink-0 text-ink-3" />{SITE.timezone}</li>
+            <li class="flex items-start gap-3"><Icon name="chat" size={17} class="mt-0.5 shrink-0 text-ink-3" />You work directly with me, the person doing the work</li>
+            <li class="flex items-start gap-3"><Icon name="shield" size={17} class="mt-0.5 shrink-0 text-ink-3" />Code and accounts stay yours; NDA on request</li>
+          </ul>
+        </div>
+        <AvailabilityBadge class="mx-auto lg:mx-0" />
+      </aside>
+    </div>
+  </section>
+
+  <!-- Pains -->
+  <section class="section" aria-labelledby="pains">
+    <div class="wrap grid gap-10 lg:grid-cols-12 lg:gap-14">
+      <h2 id="pains" class="text-display-md font-semibold text-ink lg:col-span-4">{s.pains.heading}</h2>
+      <ul class="grid gap-x-8 sm:grid-cols-2 lg:col-span-8" data-reveal>
+        {
+          s.pains.items.map((p) => (
+            <li class="flex gap-3 border-t border-line py-4 text-[0.98rem] leading-relaxed text-ink">
+              <span class="mt-[0.55em] h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+              {p}
+            </li>
+          ))
+        }
+      </ul>
+      <div class="lg:col-span-12">
+        <InlineCta
+          heading="Recognize any of these?"
+          body="Send me a few lines about what's happening. I'll reply with what I'd look at first and how I'd scope the first step."
+          href={contactHref}
+          label={s.hero.cta}
+          trackLabel={`${s.slug}_pains`}
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- Included -->
+  <section class="section border-t border-line bg-surface" aria-labelledby="included">
+    <div class="wrap flex flex-col gap-10">
+      <h2 id="included" class="max-w-2xl text-display-md font-semibold text-ink">{s.included.heading}</h2>
+      <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-reveal>
+        {
+          s.included.items.map((item) => (
+            <li class="card flex flex-col gap-2 p-6">
+              <h3 class="font-semibold text-ink">{item.title}</h3>
+              <p class="text-[0.9375rem] leading-relaxed text-ink-2">{item.body}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Deliverables + exclusions -->
+  <section class="section" aria-labelledby="deliverables">
+    <div class="wrap grid gap-8 lg:grid-cols-12 lg:gap-10" data-reveal>
+      <div class="card flex flex-col gap-5 p-6 sm:p-8 lg:col-span-7">
+        <h2 id="deliverables" class="text-display-sm font-semibold text-ink">{s.deliverables.heading}</h2>
+        <ul class="checklist flex flex-col gap-3 text-[0.98rem] leading-relaxed text-ink-2">
+          {s.deliverables.items.map((d) => <li>{d}</li>)}
+        </ul>
+      </div>
+      <div class="flex flex-col gap-5 rounded-card border border-dashed border-line-strong p-6 sm:p-8 lg:col-span-5">
+        <h2 class="text-display-sm font-semibold text-ink">{s.excluded.heading}</h2>
+        <ul class="dashlist flex flex-col gap-3 text-[0.9375rem] leading-relaxed text-ink-2">
+          {s.excluded.items.map((d) => <li>{d}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Experience -->
+  <section class="bg-night text-night-text" aria-labelledby="experience">
+    <div class="wrap grid gap-10 py-16 sm:py-20 lg:grid-cols-12 lg:gap-14" data-reveal>
+      <div class="flex flex-col gap-5 lg:col-span-5">
+        <p class="eyebrow !text-night-muted">Experience</p>
+        <h2 id="experience" class="text-display-md font-semibold !text-white">{s.experience.heading}</h2>
+        <p class="text-[1.0625rem] leading-relaxed">{s.experience.body}</p>
+        <a href="/resume/" class="inline-flex min-h-6 w-fit items-center gap-1.5 text-sm font-medium text-white underline decoration-night-muted underline-offset-4 hover:decoration-white">
+          Full resume <Icon name="arrow-right" size={15} />
+        </a>
+      </div>
+      <ul class="checklist checklist-inverse flex flex-col gap-4 text-[0.98rem] leading-relaxed text-white/90 lg:col-span-7 lg:pt-10">
+        {s.experience.points.map((p) => <li>{p}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Scenarios -->
+  <section class="section" aria-labelledby="scenarios">
+    <div class="wrap flex flex-col gap-10">
+      <h2 id="scenarios" class="text-display-md font-semibold text-ink">{s.scenarios.heading}</h2>
+      <ul class="grid gap-5 lg:grid-cols-3" data-reveal>
+        {
+          s.scenarios.items.map((x) => (
+            <li class="flex flex-col gap-3 rounded-card bg-surface p-6 sm:p-7">
+              <h3 class="text-lg font-semibold tracking-tight text-ink">{x.title}</h3>
+              <p class="text-[0.9375rem] leading-relaxed text-ink-2">{x.body}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Process -->
+  <section class="section-tight border-y border-line" aria-labelledby="process">
+    <div class="wrap flex flex-col gap-8">
+      <h2 id="process" class="text-display-sm font-semibold text-ink">{s.process.heading}</h2>
+      <ol class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4" data-reveal>
+        {
+          s.process.steps.map((p, i) => (
+            <li class="flex flex-col gap-2">
+              <span class="flex items-center gap-3">
+                <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-ink font-mono text-xs font-medium text-white">{i + 1}</span>
+                <span class="hidden h-px flex-1 bg-line lg:block" aria-hidden="true" />
+              </span>
+              <h3 class="mt-2 font-semibold text-ink">{p.title}</h3>
+              <p class="text-[0.9375rem] leading-relaxed text-ink-2">{p.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Reviews -->
+  {s.reviews?.length ? <ReviewsBlock ids={s.reviews} border={false} /> : null}
+
+  <!-- FAQ -->
+  <section class:list={["section", s.reviews?.length && "border-t border-line"]} aria-labelledby="faq">
+    <div class="wrap grid gap-8 lg:grid-cols-12 lg:gap-14">
+      <div class="flex flex-col gap-4 lg:col-span-4">
+        <h2 id="faq" class="text-display-md font-semibold text-ink">Questions</h2>
+        <p class="text-[0.9375rem] leading-relaxed text-ink-2">
+          Something else? <a href={contactHref} class="link">Ask me directly</a>.
+        </p>
+      </div>
+      <FaqList items={s.faq} class="lg:col-span-8" />
+    </div>
+  </section>
+
+  <!-- Case studies + related -->
+  <section class="section border-t border-line bg-surface" aria-labelledby="proof">
+    <div class="wrap flex flex-col gap-16">
+      {
+        caseStudies.length > 0 && (
+          <div class="flex flex-col gap-6">
+            <h2 id="proof" class="text-display-sm font-semibold text-ink">Relevant case studies</h2>
+            <ul class="grid gap-5 md:grid-cols-2">
+              {caseStudies.map((p) => (
+                <li class:list={[caseStudies.length === 1 && "md:col-span-2"]}>
+                  <CaseStudyCard project={p} wide={caseStudies.length === 1} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+      <RelatedLinks slugs={s.related} />
+    </div>
+  </section>
+
+  <div class="pt-16 sm:pt-20 lg:pt-24">
+    <CtaBand heading={s.closing.heading} sub={s.closing.body} service={s.contactService} trackLabel={`service:${s.slug}`} />
+  </div>
+</BaseLayout>

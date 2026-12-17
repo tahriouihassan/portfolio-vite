@@ -15,34 +15,28 @@ const { project, thumbnail = false } = Astro.props;
 const { data } = project;
 const locale = getLocale(Astro.url);
 const p = resolveProject(data, locale);
-const alt = (locale === "fr" ? data.fr?.imageAlt : undefined) ?? data.imageAlt;
 const domain = data.link ? new URL(data.link).hostname.replace(/^www\./, "") : null;
 const showImage = thumbnail && !!data.image;
 ---
 
 <li
   class:list={[
-    "grid grid-cols-1 gap-3 border-t border-border_sm py-5 sm:gap-8",
-    thumbnail ? "sm:grid-cols-[minmax(0,13rem)_1fr_11rem]" : "sm:grid-cols-[minmax(0,15rem)_1fr]",
+    "grid grid-cols-1 gap-3 border-t border-line py-6 sm:gap-8",
+    thumbnail ? "sm:grid-cols-[minmax(0,12rem)_1fr_10rem]" : "sm:grid-cols-[minmax(0,12rem)_1fr]",
   ]}
 >
   <div class="flex flex-col items-start gap-2">
-    <h3 class="font-theme_bold text-base text-head_text slg:text-lg">{data.title}</h3>
+    <h3 class="text-base font-semibold text-ink">{data.title}</h3>
     <StageBadge stage={data.stage} />
   </div>
   <div class="flex flex-col gap-2">
-    <p class="text-sm leading-relaxed slg:text-base">{p.description}</p>
+    <p class="text-[0.9375rem] leading-relaxed">{p.description}</p>
     <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-      {p.role && <span class="font-theme text-xs text-p_text">{p.role}</span>}
-      {data.tech.length > 0 && <span class="font-theme text-xs text-p_text">{data.tech.join(" · ")}</span>}
+      {p.role && <span class="text-sm text-ink-3">{p.role}</span>}
+      {data.tech.length > 0 && <span class="tech">{data.tech.join(" · ")}</span>}
       {
         data.link && domain && (
-          <a
-            href={data.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-1 text-sm text-action_text underline-offset-4 hover:text-link_text_hover hover:underline"
-          >
+          <a href={data.link} target="_blank" rel="noopener noreferrer" data-project={project.slug} class="inline-flex min-h-6 items-center gap-1 text-sm font-medium text-accent hover:text-accent-hover">
             {domain}
             <Icon name="arrow-up-right" size={14} />
           </a>
@@ -52,13 +46,7 @@ const showImage = thumbnail && !!data.image;
   </div>
   {
     showImage ? (
-      <ProjectImage
-        image={data.image}
-        title={data.title}
-        alt={alt}
-        class="hidden aspect-video sm:block"
-        sizes="176px"
-      />
+      <ProjectImage image={data.image} title={data.title} alt={p.imageAlt} class="hidden aspect-video sm:block" sizes="160px" widths={[320, 480]} />
     ) : (
       thumbnail && <span class="hidden sm:block" aria-hidden="true" />
     )

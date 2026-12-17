@@ -1,8 +1,10 @@
 # Real review from Upwork (Jan 2023, "Frontend developer for changes and bug fix", 5.0).
 quote: "Hassan is the most talented front end developer I have seen on Upwork. He is highly skilled at creating complex CSS layouts using grid, flexbox etc. He fixed my issues in no time and went beyond to suggest various other improvements. I would love to work with him again."
+highlight: "went beyond to suggest various other improvements"
 name: "Sibaji R."
-role: "Frontend development project"
-company: "5.0 ★ on Upwork"
+role: "Frontend changes and bug fixes"
+rating: 5
+source: "Upwork"
+sourceUrl: "https://www.upwork.com/freelancers/tahriouihsn"
+date: "Jan 2023"
 order: 2
-# Frontend/CSS-specific praise: kept, but not featured on the homepage.
-featured: false
