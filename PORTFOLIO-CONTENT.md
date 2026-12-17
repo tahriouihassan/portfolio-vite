@@ -32,7 +32,7 @@ Everything you'll normally change is data: you shouldn't need to touch a compone
 
 - `email`: used everywhere (footer, contact page, resume, error messages, JSON-LD). **To switch to `hassan@tahrioui.me`**: set up the mailbox, send yourself a test, change this one value, then update `public/llms.txt`. If you want form messages delivered to the new address too, create a new Web3Forms key for it and replace `web3formsKey`.
 - `bookingUrl`: every "Book a call" button. Swap for a cal.com link if you change tools.
-- `web3formsKey`: the Web3Forms access key. It's public by design (it can only email you), not a secret.
+- `web3formsKey`: the Web3Forms access key. Form messages go to the inbox the key was created with, currently tahrioui.hsn@gmail.com, whatever `email` says. Check your spam folder for the first few and mark them "not spam". The key is public by design (it can only email you), not a secret.
 - `whatsapp`: digits only. Set `""` to hide WhatsApp links.
 
 ## 2. Availability

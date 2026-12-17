@@ -8,8 +8,10 @@
  */
 
 /**
- * Contact details. To switch to the custom-domain mailbox once it exists,
- * change `email` to "hassan@tahrioui.me" (and send a test message first).
+ * Contact details. The site uses Gmail for now. To switch to the
+ * custom-domain mailbox once it exists, change `email` to
+ * "hassan@tahrioui.me" (send a test message first) and, for form
+ * messages, replace `web3formsKey` too (see below).
  */
 export const CONTACT = {
   email: "tahrioui.hsn@gmail.com",
@@ -18,9 +20,11 @@ export const CONTACT = {
   /** Length of the intro call, shown on buttons ("Book a 30-minute call"). */
   callMinutes: 30,
   /**
-   * Web3Forms access key: delivers the contact form to `email`. It is a
-   * public, send-only key by design (it can only email you), not a secret.
-   * Rotate it at web3forms.com if the inbox ever gets abused.
+   * Web3Forms access key. Form messages go to the inbox this key was
+   * created with (currently tahrioui.hsn@gmail.com), NOT to `email` above:
+   * changing `email` alone does not move them. To deliver to another
+   * address, create a new key for it at web3forms.com and paste it here.
+   * Public, send-only by design (it can only email you), not a secret.
    */
   web3formsKey: "eeebe9cc-f5bb-4262-8c77-7af020fa87fd",
   /** WhatsApp number, digits only (used for wa.me links). Set "" to hide. */
