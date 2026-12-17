@@ -2,12 +2,19 @@
   "trailingSlash": true,
   "redirects": [
     { "source": "/work", "destination": "/projects/", "permanent": true },
+    { "source": "/work/", "destination": "/projects/", "permanent": true },
     { "source": "/agency", "destination": "/agencies/", "permanent": true },
+    { "source": "/agency/", "destination": "/agencies/", "permanent": true },
     { "source": "/founders", "destination": "/for-founders/", "permanent": true },
+    { "source": "/founders/", "destination": "/for-founders/", "permanent": true },
     { "source": "/cv", "destination": "/resume/", "permanent": true },
+    { "source": "/cv/", "destination": "/resume/", "permanent": true },
     { "source": "/fr/resume", "destination": "/resume/", "permanent": true },
+    { "source": "/fr/resume/", "destination": "/resume/", "permanent": true },
     { "source": "/fr/agencies", "destination": "/agencies/", "permanent": true },
-    { "source": "/fr/for-founders", "destination": "/for-founders/", "permanent": true }
+    { "source": "/fr/agencies/", "destination": "/agencies/", "permanent": true },
+    { "source": "/fr/for-founders", "destination": "/for-founders/", "permanent": true },
+    { "source": "/fr/for-founders/", "destination": "/for-founders/", "permanent": true }
   ],
   "headers": [
     {
