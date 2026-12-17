@@ -5,20 +5,33 @@
  * downloadable PDF (npm run resume:pdf). Built from the same data as About.
  */
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Icon from "../components/Icon.astro";
-import { SITE, SOCIALS } from "../consts";
+import Button from "../components/Button.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import { SITE, SOCIALS, CONTACT } from "../consts";
+import { abs, PERSON_ID } from "../lib/seo";
 import { EXPERIENCE, SKILLS } from "../data/experience";
 
 const linkedin = SOCIALS.find((s) => s.icon === "linkedin")!;
 const github = SOCIALS.find((s) => s.icon === "github")!;
 const upwork = SOCIALS.find((s) => s.icon === "upwork")!;
+const crumbs = [{ name: "Resume", href: "/resume/" }];
+const jsonLd = [
+  {
+    "@type": "WebPage",
+    "@id": `${abs("/resume/")}#webpage`,
+    url: abs("/resume/"),
+    name: "Resume: Hassan Tahrioui",
+    inLanguage: "en",
+    about: { "@id": PERSON_ID },
+  },
+];
 const shortUrl = (u: string) => u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
 const projects = [
   {
     name: "Tracefox",
     href: `${SITE.url}/projects/tracefox/`,
-    text: "Live SaaS for automated checkout testing, built solo: scheduled real-browser runs, step-level failure reports, agency workspaces and paid plans.",
+    text: "Live SaaS for automated checkout testing, built solo: scheduled real-browser runs, step-level failure reports, agency workspaces and paid plans (Next.js, PostgreSQL, Playwright, BullMQ, Stripe).",
   },
   {
     name: "VisitFootball group",
@@ -48,115 +61,118 @@ const projects = [
 
 <BaseLayout
   title="Resume: Technical Lead & Senior Full-Stack Engineer"
-  description="Resume of Hassan Tahrioui: technical lead and senior full-stack engineer, 9+ years in Laravel, Next.js and Node, based in Morocco and working remotely with European teams."
+  description="Resume of Hassan Tahrioui: technical lead and senior full-stack engineer, 9+ years in Laravel, Next.js and Node.js, working remotely from Morocco."
   alternate={null}
+  breadcrumbs={crumbs}
+  jsonLd={jsonLd}
+  pageEvent="resume_view"
 >
-  <article class="resume mx-auto flex max-w-3xl flex-col gap-10" lang="en">
-    <header class="flex flex-col gap-4">
-      <div class="no-print flex flex-wrap gap-3">
-        <a
-          href={SITE.resumePdf}
-          download
-          data-event="resume_pdf_download"
-          data-event-label="resume_page"
-          class="inline-flex items-center gap-2 rounded-md border border-accent bg-accent px-4 py-2.5 font-theme_bold text-sm text-white transition hover:brightness-110"
-        >
-          <Icon name="download" size={18} /> Download PDF
-        </a>
-        <a
-          href="/contact/?topic=role"
-          class="inline-flex items-center gap-2 rounded-md border border-link_border bg-btn_back px-4 py-2.5 font-theme_bold text-sm text-btn_text transition-colors hover:bg-item_hover_back"
-        >
-          <Icon name="mail" size={18} /> Get in touch
-        </a>
+  <div class="no-print border-b border-line bg-surface">
+    <div class="wrap flex flex-col gap-6 pb-8 pt-8 sm:pt-10 md:flex-row md:items-end md:justify-between">
+      <div class="flex flex-col gap-4">
+        <Breadcrumbs items={crumbs} />
+        <p class="max-w-xl text-[0.9375rem] leading-relaxed text-ink-2">
+          For recruiters and engineering managers. The PDF has the same content, formatted for printing and applicant tracking systems.
+        </p>
       </div>
-      <h1 class="font-theme_bold text-3xl text-head_text sm:text-4xl">{SITE.name}</h1>
-      <p class="font-theme_bold text-lg text-link_text_hover">Technical Lead · Senior Full-Stack Engineer</p>
-      <ul class="flex flex-wrap gap-x-5 gap-y-1 text-sm">
-        <li>Morocco · Remote (CET-aligned)</li>
-        <li><a href={`mailto:${SITE.email}`} class="hover:text-head_text">{SITE.email}</a></li>
-        <!-- Full addresses, not just names, so they still work on a printed page. -->
-        <li><a href={`${SITE.url}/`} class="hover:text-head_text">{shortUrl(SITE.url)}</a></li>
-        <li><a href={linkedin.url} class="hover:text-head_text">{shortUrl(linkedin.url)}</a></li>
-        <li><a href={github.url} class="hover:text-head_text">{shortUrl(github.url)}</a></li>
-      </ul>
-    </header>
+      <div class="flex flex-wrap gap-3">
+        <Button href={SITE.resumePdf} icon="download" download trackLabel="resume_page">Download PDF</Button>
+        <Button href="/contact/?service=full-time" variant="secondary" icon="mail">Discuss a role</Button>
+      </div>
+    </div>
+  </div>
 
-    <section class="flex flex-col gap-3" aria-labelledby="r-summary">
-      <h2 id="r-summary" class="resume-h2">Summary</h2>
-      <p class="text-base leading-relaxed">
-        Technical lead and senior full-stack engineer with 9+ years building commercial web software in Laravel, Next.js
-        and Node. Since 2021, lead developer for a group of four football ticketing and travel brands, responsible for
-        technical direction, releases and production across shared Next.js and Strapi platforms with live payments and
-        multilingual SEO. Founder of Tracefox, a live checkout-testing SaaS I built solo. Open to the right long-term
-        role with a remote-first product team.
-      </p>
-    </section>
+  <div class="resume-shell wrap py-10 sm:py-14">
+    <article class="resume mx-auto flex max-w-[50rem] flex-col gap-9 rounded-[18px] border border-line bg-white p-6 shadow-card sm:p-10 lg:p-14" lang="en">
+      <header class="flex flex-col gap-3 border-b border-line pb-7">
+        <h1 class="text-[2rem] font-semibold leading-tight tracking-tight text-ink sm:text-[2.5rem]">{SITE.name}</h1>
+        <p class="resume-title text-lg font-medium text-accent">Technical Lead · Senior Full-Stack Engineer</p>
+        <ul class="resume-contact flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-ink-2">
+          <li>Morocco · Remote (UTC+1, CET-aligned)</li>
+          <li><a href={`mailto:${CONTACT.email}`} class="hover:text-ink">{CONTACT.email}</a></li>
+          <!-- Full addresses, not just names, so they still work on paper. -->
+          <li><a href={`${SITE.url}/`} class="hover:text-ink">{shortUrl(SITE.url)}</a></li>
+          <li><a href={linkedin.url} class="hover:text-ink">{shortUrl(linkedin.url)}</a></li>
+          <li><a href={github.url} class="hover:text-ink">{shortUrl(github.url)}</a></li>
+        </ul>
+      </header>
 
-    <section class="flex flex-col gap-2" aria-labelledby="r-experience">
-      <h2 id="r-experience" class="resume-h2">Experience</h2>
-      {
-        EXPERIENCE.map((r) => (
-          <div class="resume-item flex flex-col gap-1.5 py-3">
-            <div class="flex flex-col justify-between gap-x-4 sm:flex-row sm:items-baseline">
-              <h3 class="font-theme_bold text-base text-head_text">
-                {r.role.en}, {r.company}
-              </h3>
-              <span class="shrink-0 font-theme text-sm text-p_text">{r.period.en}</span>
+      <section class="flex flex-col gap-3" aria-labelledby="r-summary">
+        <h2 id="r-summary" class="resume-h2">Summary</h2>
+        <p class="text-[0.9375rem] leading-relaxed text-ink-2">
+          Technical lead and senior full-stack engineer with 9+ years building commercial web software in Laravel, Next.js
+          and Node.js. Since 2021, lead developer for a group of four football ticketing and travel brands, responsible for
+          technical direction, releases and production across shared Next.js and Strapi platforms with live payments and
+          multilingual SEO. Founder of Tracefox, a live checkout-testing SaaS I built solo. Open to the right long-term
+          role with a remote-first product team.
+        </p>
+      </section>
+
+      <section class="flex flex-col gap-1" aria-labelledby="r-experience">
+        <h2 id="r-experience" class="resume-h2">Experience</h2>
+        {
+          EXPERIENCE.map((r) => (
+            <div class="resume-item flex flex-col gap-1.5 border-b border-line py-4 last:border-b-0">
+              <div class="flex flex-col justify-between gap-x-4 sm:flex-row sm:items-baseline">
+                <h3 class="text-base font-semibold text-ink">
+                  {r.role.en}, {r.company}
+                </h3>
+                <span class="shrink-0 font-mono text-xs text-ink-3">{r.period.en}</span>
+              </div>
+              {r.detail && <p class="text-sm text-ink-3">{r.detail}</p>}
+              {r.bullets && (
+                <ul class="mt-1 flex list-disc flex-col gap-1 pl-5 text-sm leading-relaxed text-ink-2 marker:text-ink-3">
+                  {r.bullets.en.map((b) => (
+                    <li>{b}</li>
+                  ))}
+                </ul>
+              )}
             </div>
-            {r.detail && <p class="text-sm text-p_text">{r.detail}</p>}
-            {r.bullets && (
-              <ul class="flex list-disc flex-col gap-1 pl-5 text-sm leading-relaxed">
-                {r.bullets.en.map((b) => (
-                  <li>{b}</li>
-                ))}
-              </ul>
-            )}
+          ))
+        }
+      </section>
+
+      <section class="flex flex-col gap-3" aria-labelledby="r-projects">
+        <h2 id="r-projects" class="resume-h2">Selected projects</h2>
+        <ul class="flex flex-col gap-2.5 text-sm leading-relaxed text-ink-2">
+          {
+            projects.map((p) => (
+              <li>
+                {/* prettier-ignore */}
+                <strong class="font-semibold text-ink">{p.href ? <a href={p.href} class="hover:text-accent">{p.name}</a> : p.name}</strong>{`: ${p.text}`}
+              </li>
+            ))
+          }
+        </ul>
+        <p class="text-sm text-ink-2">
+          Freelance: 100% Job Success Score on <a href={upwork.url} class="underline underline-offset-2 hover:text-ink">Upwork</a>.
+        </p>
+      </section>
+
+      <section class="flex flex-col gap-3" aria-labelledby="r-skills">
+        <h2 id="r-skills" class="resume-h2">Skills</h2>
+        <dl class="flex flex-col gap-2 text-sm">
+          {
+            SKILLS.map((s) => (
+              <div class="flex flex-col gap-0.5 sm:flex-row sm:gap-4">
+                <dt class="w-44 shrink-0 font-semibold text-ink">{s.group.en}</dt>
+                <dd class="text-ink-2">{s.items.join(", ")}</dd>
+              </div>
+            ))
+          }
+          <div class="flex flex-col gap-0.5 sm:flex-row sm:gap-4">
+            <dt class="w-44 shrink-0 font-semibold text-ink">Languages</dt>
+            <dd class="text-ink-2">Arabic (native), English (fluent), French (fluent)</dd>
           </div>
-        ))
-      }
-    </section>
-
-    <section class="flex flex-col gap-3" aria-labelledby="r-projects">
-      <h2 id="r-projects" class="resume-h2">Selected projects</h2>
-      <ul class="flex flex-col gap-2 text-sm leading-relaxed">
-        {
-          projects.map((p) => (
-            <li>
-              {/* prettier-ignore */}
-              <strong class="font-theme_bold text-head_text">{p.href ? <a href={p.href} class="hover:text-link_text_hover">{p.name}</a> : p.name}</strong>{`: ${p.text}`}
-            </li>
-          ))
-        }
-      </ul>
-      <p class="text-sm">
-        Freelance: 100% Job Success Score on <a href={upwork.url} class="underline underline-offset-2 hover:text-head_text">Upwork</a>.
-      </p>
-    </section>
-
-    <section class="flex flex-col gap-3" aria-labelledby="r-skills">
-      <h2 id="r-skills" class="resume-h2">Skills</h2>
-      <dl class="flex flex-col gap-2 text-sm">
-        {
-          SKILLS.map((s) => (
-            <div class="flex flex-col gap-0.5 sm:flex-row sm:gap-3">
-              <dt class="w-48 shrink-0 font-theme_bold text-head_text">{s.group.en}</dt>
-              <dd>{s.items.join(", ")}</dd>
-            </div>
-          ))
-        }
-        <div class="flex flex-col gap-0.5 sm:flex-row sm:gap-3">
-          <dt class="w-48 shrink-0 font-theme_bold text-head_text">Languages</dt>
-          <dd>Arabic (native), English (fluent), French (fluent)</dd>
-        </div>
-      </dl>
-    </section>
-  </article>
+        </dl>
+      </section>
+    </article>
+  </div>
 </BaseLayout>
 
 <style is:global>
   .resume-h2 {
-    @apply border-b border-border_sm pb-2 font-theme_bold text-sm uppercase tracking-widest text-link_text_hover;
+    @apply border-b border-line pb-2 font-mono text-xs font-medium uppercase tracking-[0.1em] text-ink-3;
   }
 
   @media print {
@@ -169,19 +185,21 @@ const projects = [
       color: #111 !important;
       font-size: 10pt;
     }
-    /* One plain sans face in print: the mono heading font's ligatures make
-       Chrome split words into fragments ("Ha ss a n") in the PDF text layer,
-       which ATS parsers then misread. */
+    /* A plain system face in print keeps the PDF text layer clean for ATS
+       parsers (no ligatures or stylistic alternates splitting words). */
     .resume,
     .resume * {
       font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif !important;
+      font-feature-settings: normal !important;
+      letter-spacing: normal !important;
+      text-transform: none !important;
     }
     .resume h1,
     .resume h3,
     .resume strong,
     .resume dt,
     .resume-h2,
-    .resume header p {
+    .resume .resume-title {
       font-weight: 700 !important;
     }
     .resume h1 {
@@ -190,20 +208,23 @@ const projects = [
     }
     .resume header {
       gap: 6px !important;
-    }
-    .resume section {
-      break-inside: auto;
+      padding-bottom: 10px !important;
     }
     .resume-h2 {
       break-after: avoid;
+      font-size: 10.5pt !important;
+      color: #1c47c4 !important;
+      border-color: #ccc !important;
     }
-    body > nav,
+    body > header,
     body > footer,
     body > a[href="#main"],
+    #consent-banner,
     .no-print {
       display: none !important;
     }
-    main {
+    main,
+    .resume-shell {
       margin: 0 !important;
       padding: 0 !important;
       max-width: none !important;
@@ -211,18 +232,22 @@ const projects = [
     .resume {
       gap: 14px !important;
       max-width: none !important;
+      padding: 0 !important;
+      border: 0 !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
     }
     .resume *,
     .resume a {
       color: #111 !important;
     }
-    .resume-h2 {
-      color: #3730a3 !important;
-      border-color: #ccc !important;
+    .resume .resume-title {
+      color: #1c47c4 !important;
     }
     .resume-item {
       break-inside: avoid;
-      padding: 4px 0 !important;
+      padding: 5px 0 !important;
+      border: 0 !important;
     }
     .reveal-init {
       opacity: 1 !important;

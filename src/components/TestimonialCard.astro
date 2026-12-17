@@ -1,19 +1,61 @@
 ---
+/** A verbatim client review. Reviews stay in English on /fr pages. */
+import { getLocale, ui } from "../i18n";
+
 interface Props {
   quote: string;
+  highlight?: string;
   name: string;
   role: string;
-  company?: string;
+  rating?: number;
+  source?: string;
+  sourceUrl?: string;
+  date?: string;
+  class?: string;
 }
-const { quote, name, role, company } = Astro.props;
+const { quote, highlight, name, role, rating, source, sourceUrl, date, class: className } = Astro.props;
+const t = ui[getLocale(Astro.url)].reviews;
+
+// Split the quote around the highlighted phrase (if it appears verbatim).
+const idx = highlight ? quote.indexOf(highlight) : -1;
+const parts = idx >= 0 && highlight ? [quote.slice(0, idx), highlight, quote.slice(idx + highlight.length)] : [quote, "", ""];
 ---
 
-<!-- Reviews are quoted verbatim in English, including on /fr pages. -->
-<figure lang="en" class="flex h-full flex-col gap-5 rounded-md border border-border_sm bg-item_back p-6">
-  <div class="font-theme_bold text-4xl leading-none text-link_text_hover" aria-hidden="true">&ldquo;</div>
-  <blockquote class="flex-1 text-sm leading-relaxed text-action_text slg:text-base">{quote}</blockquote>
-  <figcaption class="flex flex-col">
-    <span class="font-theme_bold text-head_text">{name}</span>
-    <span class="text-xs text-p_text">{role}{company ? ` · ${company}` : ""}</span>
+<figure lang="en" class:list={["card flex h-full flex-col gap-6 p-6 sm:p-7", className]}>
+  {
+    rating && (
+      <div class="flex items-center gap-2 text-sm text-ink-2">
+        <span class="flex gap-0.5 text-[#E8A317]" aria-hidden="true">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <svg width="15" height="15" viewBox="0 0 20 20" fill={i < Math.round(rating) ? "currentColor" : "#E6E8EC"}>
+              <path d="M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 14.8l-5.2 2.8 1-5.8L1.5 7.7l5.9-.9L10 1.5z" />
+            </svg>
+          ))}
+        </span>
+        <span class="font-medium text-ink">{rating.toFixed(1)}</span>
+        <span class="sr-only">out of 5</span>
+      </div>
+    )
+  }
+  <blockquote class="flex-1 text-[0.98rem] leading-relaxed text-ink-2">
+    <p>
+      &ldquo;{parts[0]}{parts[1] && <mark class="rounded-[3px] bg-accent-soft px-0.5 text-ink [box-decoration-break:clone]">{parts[1]}</mark>}{parts[2]}&rdquo;
+    </p>
+  </blockquote>
+  <figcaption class="flex flex-col gap-0.5 border-t border-line pt-4 text-sm">
+    <span class="font-medium text-ink">{name}</span>
+    <span class="text-ink-3">
+      {role}{date ? ` · ${date}` : ""}
+    </span>
+    {
+      source &&
+        (sourceUrl ? (
+          <a href={sourceUrl} target="_blank" rel="noopener noreferrer" class="mt-1 inline-flex min-h-6 w-fit items-center font-mono text-xs text-ink-3 underline decoration-line-strong underline-offset-4 hover:text-ink">
+            {t.verified}
+          </a>
+        ) : (
+          <span class="mt-1 font-mono text-xs text-ink-3">{source}</span>
+        ))
+    }
   </figcaption>
 </figure>

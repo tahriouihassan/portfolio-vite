@@ -1,93 +1,152 @@
 ---
+/**
+ * About (EN + FR). Copy in src/copy/*.ts → aboutPage; the timeline and
+ * skills come from src/data/experience.ts (shared with /resume/).
+ */
 import BaseLayout from "../layouts/BaseLayout.astro";
-import SectionHeading from "../components/SectionHeading.astro";
-import CtaSection from "../components/CtaSection.astro";
-import ActionButton from "../components/ActionButton.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import Button from "../components/Button.astro";
 import Icon from "../components/Icon.astro";
+import CtaBand from "../components/CtaBand.astro";
 import { SITE, SOCIALS } from "../consts";
 import { getLocale, ui, localizePath } from "../i18n";
 import { EXPERIENCE, SKILLS } from "../data/experience";
+import { abs, PERSON_ID } from "../lib/seo";
 
 const locale = getLocale(Astro.url);
 const t = ui[locale];
 const a = t.aboutPage;
 const profiles = SOCIALS.filter((s) => s.primary);
+const path = localizePath("/about/", locale);
+const crumbs = [{ name: t.nav[3].label, href: path }];
 
-const profileLd = {
-  "@context": "https://schema.org",
-  "@type": "ProfilePage",
-  url: new URL(Astro.url.pathname, SITE.url).href,
-  inLanguage: locale,
-  mainEntity: { "@id": `${SITE.url}/#person` },
-};
+const jsonLd = [
+  {
+    "@type": "ProfilePage",
+    "@id": `${abs(path)}#webpage`,
+    url: abs(path),
+    name: t.meta.about.title,
+    description: t.meta.about.description,
+    inLanguage: locale,
+    mainEntity: { "@id": PERSON_ID },
+  },
+];
 ---
 
-<BaseLayout title={t.meta.about.title} description={t.meta.about.description}>
-  <script slot="head" type="application/ld+json" set:html={JSON.stringify(profileLd)} />
-  <article class="flex flex-col gap-16 slg:gap-20">
-    <section class="flex flex-col gap-6">
-      <SectionHeading as="h1" title={a.h1} />
-      <div class="text-content max-w-3xl">
-        {a.introHtml.map((p) => <p class="text-base leading-relaxed slg:text-lg slg:leading-relaxed" set:html={p} />)}
+<BaseLayout title={t.meta.about.title} description={t.meta.about.description} breadcrumbs={crumbs} jsonLd={jsonLd}>
+  <!-- Intro -->
+  <section class="border-b border-line bg-surface">
+    <div class="wrap grid gap-12 pb-14 pt-8 sm:pt-10 lg:grid-cols-12 lg:gap-14 lg:pb-20">
+      <div class="flex flex-col gap-6 lg:col-span-7">
+        <Breadcrumbs items={crumbs} />
+        <p class="eyebrow mt-2">{a.eyebrow}</p>
+        <h1 class="text-display-lg font-semibold text-ink">{a.h1}</h1>
+        <p class="lead max-w-2xl">{a.intro}</p>
+        <div class="flex flex-wrap gap-3 pt-1">
+          <Button href={localizePath(t.resumeHref, "en")} arrow>{a.resumeCta}</Button>
+          <Button href={SITE.resumePdf} variant="secondary" icon="download" download>{a.resumePdf}</Button>
+        </div>
       </div>
-      <div class="flex flex-wrap items-center gap-3">
-        <ActionButton link={t.resumeHref} variant="primary" event="resume_click" eventLabel="about">
-          {a.resumeCta} <Icon name="arrow-right" size={18} />
-        </ActionButton>
-        <a
-          href={SITE.resumePdf}
-          download
-          data-event="resume_pdf_download"
-          data-event-label="about"
-          class="inline-flex items-center gap-2 rounded-md border border-link_border bg-btn_back px-4 py-2.5 font-theme_bold text-sm text-btn_text transition-colors hover:bg-item_hover_back slg:px-5 slg:py-3 slg:text-base"
-        >
-          <Icon name="download" size={18} />{a.resumePdf}
-        </a>
-        {
-          profiles.map((s) => (
-            <ActionButton link={s.url}>
-              <Icon name={s.icon} size={18} />{s.name}
-            </ActionButton>
-          ))
-        }
-      </div>
-    </section>
+      <aside class="self-end lg:col-span-5" aria-labelledby="glance">
+        <div class="card p-6 sm:p-7">
+          <h2 id="glance" class="mb-5 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-ink-3">{a.glanceHeading}</h2>
+          <dl class="flex flex-col divide-y divide-line">
+            {
+              a.glance.map((g) => (
+                <div class="grid grid-cols-[6.5rem_1fr] gap-4 py-3 first:pt-0 last:pb-0">
+                  <dt class="text-sm text-ink-3">{g.label}</dt>
+                  <dd class="text-sm font-medium leading-snug text-ink">{g.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+      </aside>
+    </div>
+  </section>
 
-    <section class="flex flex-col gap-6" aria-labelledby="principles">
-      <SectionHeading id="principles" title={a.principlesHeading} />
-      <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+  <!-- Story -->
+  <section class="section">
+    <div class="wrap flex flex-col gap-16 lg:gap-20">
+      {
+        a.sections.map((s) => (
+          <div class="grid gap-6 lg:grid-cols-12 lg:gap-14" data-reveal>
+            <h2 id={s.id} class="text-display-sm font-semibold text-ink lg:col-span-4">
+              {s.heading}
+            </h2>
+            <div class="flex max-w-[42rem] flex-col gap-5 text-[1.0625rem] leading-relaxed text-ink-2 lg:col-span-8">
+              {s.paragraphsHtml.map((p) => (
+                <p set:html={p} />
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Principles -->
+  <section class="section border-t border-line bg-surface" aria-labelledby="principles">
+    <div class="wrap grid gap-10 lg:grid-cols-12 lg:gap-14">
+      <h2 id="principles" class="text-display-md font-semibold text-ink lg:col-span-4">{a.principlesHeading}</h2>
+      <ol class="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:col-span-8" data-reveal>
         {
-          a.principles.map((p) => (
-            <li class="flex items-start gap-3 rounded-lg border border-border_sm bg-item_back p-5 text-base leading-relaxed">
-              <Icon name="check" size={18} class="mt-1 shrink-0 text-link_text_hover" />
-              <span>{p}</span>
+          a.principles.map((p, i) => (
+            <li class="flex flex-col gap-2 border-t border-line-strong pt-5">
+              <span class="font-mono text-xs text-accent">{String(i + 1).padStart(2, "0")}</span>
+              <h3 class="text-lg font-semibold tracking-tight text-ink">{p.title}</h3>
+              <p class="text-[0.9375rem] leading-relaxed text-ink-2">{p.body}</p>
             </li>
           ))
         }
-      </ul>
-    </section>
+      </ol>
+    </div>
+  </section>
 
-    <section class="flex scroll-mt-28 flex-col gap-8" id="experience" aria-labelledby="experience-heading">
-      <SectionHeading id="experience-heading" title={a.experienceHeading} />
-      <ol class="flex flex-col">
+  <!-- Collaboration -->
+  <section class="section" aria-labelledby="collaboration">
+    <div class="wrap grid gap-10 lg:grid-cols-12 lg:gap-14">
+      <h2 id="collaboration" class="text-display-md font-semibold text-ink lg:col-span-4">{a.collaborationHeading}</h2>
+      <ul class="checklist flex flex-col gap-4 text-[1.0625rem] leading-relaxed text-ink-2 lg:col-span-8" data-reveal>
+        {a.collaboration.map((c) => <li>{c}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Timeline -->
+  <section id="experience" class="section border-t border-line" aria-labelledby="experience-heading">
+    <div class="wrap grid gap-10 lg:grid-cols-12 lg:gap-14">
+      <div class="flex flex-col gap-4 lg:col-span-4">
+        <h2 id="experience-heading" class="text-display-md font-semibold text-ink">{a.experienceHeading}</h2>
+        <p class="text-ink-2">{a.experienceSub}</p>
+      </div>
+      <ol class="relative flex flex-col lg:col-span-8">
         {
-          EXPERIENCE.map((r) => (
-            <li class="grid grid-cols-1 gap-2 border-t border-border_sm py-6 sm:grid-cols-[10rem_1fr] sm:gap-8">
-              <span class="font-theme text-sm text-p_text">{r.period[locale]}</span>
-              <div class="flex flex-col gap-2">
-                <h3 class="font-theme_bold text-lg text-head_text">
+          EXPERIENCE.map((r, i) => (
+            <li class="relative grid gap-2 pb-10 pl-8 last:pb-0 sm:grid-cols-[9rem_1fr] sm:gap-8 sm:pl-0">
+              <span class="absolute bottom-0 left-[5px] top-2 w-px bg-line sm:left-[calc(9rem+1rem)] [li:last-child>&]:hidden" aria-hidden="true" />
+              <span
+                class:list={[
+                  "absolute left-0 top-1.5 h-[11px] w-[11px] rounded-full border-2 sm:left-[calc(9rem+1rem-5px)]",
+                  i < 2 ? "border-accent bg-white" : "border-line-strong bg-white",
+                ]}
+                aria-hidden="true"
+              />
+              <span class="font-mono text-xs leading-6 text-ink-3 sm:text-right">{r.period[locale]}</span>
+              <div class="flex flex-col gap-2 sm:pl-8">
+                <h3 class="text-lg font-semibold leading-snug tracking-tight text-ink">
                   {r.href ? (
-                    <a href={localizePath(r.href, locale)} class="hover:text-link_text_hover">
+                    <a href={localizePath(r.href, locale)} class="transition-colors hover:text-accent">
                       {r.company}
                     </a>
                   ) : (
                     r.company
                   )}
-                  <span class="font-theme text-base text-p_text"> · {r.role[locale]}</span>
                 </h3>
-                {r.detail && <p class="font-theme text-xs text-p_text">{r.detail}</p>}
+                <p class="text-[0.9375rem] font-medium text-ink-2">{r.role[locale]}</p>
+                {r.detail && <p class="font-mono text-xs text-ink-3">{r.detail}</p>}
                 {r.bullets && (
-                  <ul class="mt-1 flex list-disc flex-col gap-1.5 pl-5 text-sm leading-relaxed slg:text-base">
+                  <ul class="dashlist mt-1 flex flex-col gap-1.5 text-[0.9375rem] leading-relaxed text-ink-2">
                     {r.bullets[locale].map((b) => (
                       <li>{b}</li>
                     ))}
@@ -98,32 +157,49 @@ const profileLd = {
           ))
         }
       </ol>
-    </section>
+    </div>
+  </section>
 
-    <section class="flex flex-col gap-6" aria-labelledby="skills">
-      <SectionHeading id="skills" title={a.skillsHeading} />
-      <dl class="flex flex-col gap-5">
-        {
-          SKILLS.map((s) => (
-            <div class="flex flex-col gap-2 sm:flex-row sm:gap-6">
-              <dt class="w-48 shrink-0 font-theme_bold text-head_text">{s.group[locale]}</dt>
-              <dd>
-                <ul class="flex flex-wrap gap-1.5">
-                  {((locale === "fr" && s.itemsFr) || s.items).map((i) => (
-                    <li class="chip">{i}</li>
-                  ))}
-                </ul>
-              </dd>
-            </div>
-          ))
-        }
-        <div class="flex flex-col gap-2 sm:flex-row sm:gap-6">
-          <dt class="w-48 shrink-0 font-theme_bold text-head_text">{a.languagesHeading}</dt>
-          <dd class="text-base">{a.languages}</dd>
+  <!-- Skills + links -->
+  <section class="section border-t border-line bg-surface" aria-labelledby="skills">
+    <div class="wrap grid gap-10 lg:grid-cols-12 lg:gap-14">
+      <h2 id="skills" class="text-display-md font-semibold text-ink lg:col-span-4">{a.skillsHeading}</h2>
+      <div class="flex flex-col gap-10 lg:col-span-8">
+        <dl class="flex flex-col divide-y divide-line border-y border-line">
+          {
+            SKILLS.map((s) => (
+              <div class="grid gap-2 py-4 sm:grid-cols-[11rem_1fr] sm:gap-6">
+                <dt class="text-sm font-semibold text-ink">{s.group[locale]}</dt>
+                <dd class="text-[0.9375rem] leading-relaxed text-ink-2">{((locale === "fr" && s.itemsFr) || s.items).join(" · ")}</dd>
+              </div>
+            ))
+          }
+          <div class="grid gap-2 py-4 sm:grid-cols-[11rem_1fr] sm:gap-6">
+            <dt class="text-sm font-semibold text-ink">{a.languagesHeading}</dt>
+            <dd class="text-[0.9375rem] leading-relaxed text-ink-2">{a.languages}</dd>
+          </div>
+        </dl>
+        <div class="flex flex-col gap-4">
+          <h3 class="font-mono text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-ink-3">{a.elsewhere}</h3>
+          <ul class="flex flex-wrap gap-3">
+            {
+              profiles.map((s) => (
+                <li>
+                  <a href={s.url} target="_blank" rel="noopener noreferrer me" class="btn btn-secondary btn-sm">
+                    <Icon name={s.icon} size={16} />
+                    {s.name}
+                    <span class="sr-only">{locale === "fr" ? "(nouvel onglet)" : "(opens in a new tab)"}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
         </div>
-      </dl>
-    </section>
+      </div>
+    </div>
+  </section>
 
-    <CtaSection />
-  </article>
+  <div class="pt-16 sm:pt-20 lg:pt-24">
+    <CtaBand trackLabel="about_cta" />
+  </div>
 </BaseLayout>

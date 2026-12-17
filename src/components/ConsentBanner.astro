@@ -1,0 +1,33 @@
+---
+/**
+ * Non-blocking analytics consent prompt. Only shown (by analytics.ts) when
+ * GA4 is configured, consent is required and the visitor hasn't chosen yet.
+ * It doesn't cover content or trap focus; the site works either way.
+ */
+import { getLocale, ui, localizePath } from "../i18n";
+import Icon from "./Icon.astro";
+
+const locale = getLocale(Astro.url);
+const c = ui[locale].consent;
+---
+
+<section
+  id="consent-banner"
+  hidden
+  aria-label={c.label}
+  class="fixed inset-x-3 bottom-3 z-50 rounded-card border border-line bg-white p-4 shadow-lift sm:inset-x-auto sm:bottom-5 sm:left-5 sm:max-w-[23rem]"
+>
+  <div class="flex gap-3">
+    <Icon name="cookie" size={20} class="mt-0.5 hidden shrink-0 text-ink-3 sm:block" />
+    <div class="flex flex-col gap-3">
+      <p class="text-sm leading-relaxed text-ink-2">
+        {c.text}
+        <a href={localizePath("/privacy/", locale)} class="link-quiet">{c.privacy}</a>
+      </p>
+      <div class="flex gap-2">
+        <button type="button" data-consent-accept class="btn btn-dark btn-sm">{c.accept}</button>
+        <button type="button" data-consent-decline class="btn btn-secondary btn-sm">{c.decline}</button>
+      </div>
+    </div>
+  </div>
+</section>

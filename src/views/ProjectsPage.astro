@@ -1,64 +1,87 @@
 ---
+/**
+ * Work index (EN + FR). Projects with a written case study get the large
+ * editorial presentation; the rest are a compact list.
+ */
 import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import SectionHeading from "../components/SectionHeading.astro";
-import ProjectCard from "../components/ProjectCard.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import SectionHeader from "../components/SectionHeader.astro";
+import ProjectShowcase from "../components/ProjectShowcase.astro";
 import ProjectRow from "../components/ProjectRow.astro";
-import CtaSection from "../components/CtaSection.astro";
-import { getLocale, ui } from "../i18n";
+import CtaBand from "../components/CtaBand.astro";
+import { getLocale, ui, localizePath } from "../i18n";
+import { webPageLd } from "../lib/seo";
 
 const locale = getLocale(Astro.url);
 const t = ui[locale];
 const pp = t.projectsPage;
 
 const all = await getCollection("projects");
+const frSlugs = new Set<string>((await getCollection("projects-fr")).map((e) => e.slug));
 const byOrder = (a: (typeof all)[number], b: (typeof all)[number]) => a.data.order - b.data.order;
 const active = all.filter((p) => p.data.status === "active").sort(byOrder);
-// Flagship work (anything with a written case study) gets large visual cards;
-// everything else is a compact list, so placeholders never compete with it.
-const caseStudies = active.filter((p) => p.body.trim().length > 0);
-const [flagship, ...otherCases] = caseStudies;
+const caseStudies = all.filter((p) => p.body.trim().length > 0).sort(byOrder);
 const more = active.filter((p) => p.body.trim().length === 0);
-const archived = all.filter((p) => p.data.status === "archived").sort(byOrder);
+const archived = all.filter((p) => p.data.status === "archived" && p.body.trim().length === 0).sort(byOrder);
+
+const path = localizePath("/projects/", locale);
+const crumbs = [{ name: t.nav[0].label, href: path }];
+const jsonLd = [
+  webPageLd({ path, name: t.meta.projects.title, description: t.meta.projects.description, type: "CollectionPage", locale }),
+];
 ---
 
-<BaseLayout title={t.meta.projects.title} description={t.meta.projects.description}>
-  <div class="flex flex-col gap-16 slg:gap-24">
-    <section class="flex flex-col gap-5">
-      <SectionHeading as="h1" title={pp.h1} />
-      <p class="max-w-3xl text-base leading-relaxed slg:text-lg">{pp.intro}</p>
-    </section>
+<BaseLayout title={t.meta.projects.title} description={t.meta.projects.description} breadcrumbs={crumbs} jsonLd={jsonLd}>
+  <section class="border-b border-line bg-surface">
+    <div class="wrap flex flex-col gap-6 pb-14 pt-8 sm:pt-10 lg:pb-16">
+      <Breadcrumbs items={crumbs} />
+      <p class="eyebrow mt-2">{pp.eyebrow}</p>
+      <h1 class="max-w-3xl text-display-lg font-semibold text-ink">{pp.h1}</h1>
+      <p class="lead max-w-3xl">{pp.intro}</p>
+    </div>
+  </section>
 
-    <section class="flex flex-col gap-8" aria-labelledby="case-studies">
-      <SectionHeading id="case-studies" title={pp.caseStudiesHeading} sub={pp.caseStudiesSub} />
-      {flagship && <ProjectCard project={flagship} wide />}
-      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-        {otherCases.map((p) => <ProjectCard project={p} />)}
+  <section class="section" aria-labelledby="case-studies">
+    <div class="wrap flex flex-col gap-14">
+      <h2 id="case-studies" class="sr-only">{pp.caseStudiesHeading}</h2>
+      <div class="flex flex-col gap-20 lg:gap-28">
+        {caseStudies.map((p, i) => <ProjectShowcase project={p} reverse={i % 2 === 1} translated={frSlugs.has(p.slug)} headingLevel="h3" eager={i === 0} />)}
       </div>
-    </section>
+    </div>
+  </section>
 
-    {
-      more.length > 0 && (
-        <section class="flex flex-col gap-6" aria-labelledby="more-work">
-          <SectionHeading id="more-work" title={pp.moreHeading} sub={pp.moreSub} />
-          <ul class="flex flex-col border-b border-border_sm">
-            {more.map((p) => <ProjectRow project={p} thumbnail />)}
+  {
+    more.length > 0 && (
+      <section class="section border-t border-line" aria-labelledby="more-work">
+        <div class="wrap flex flex-col gap-8">
+          <SectionHeader id="more-work" title={pp.moreHeading} lead={pp.moreSub} />
+          <ul class="flex flex-col border-b border-line">
+            {more.map((p) => (
+              <ProjectRow project={p} thumbnail />
+            ))}
           </ul>
-        </section>
-      )
-    }
+        </div>
+      </section>
+    )
+  }
 
-    {
-      archived.length > 0 && (
-        <section class="flex flex-col gap-6" aria-labelledby="earlier">
-          <SectionHeading id="earlier" title={pp.earlierHeading} sub={pp.earlierSub} />
-          <ul class="flex flex-col border-b border-border_sm">
-            {archived.map((p) => <ProjectRow project={p} />)}
+  {
+    archived.length > 0 && (
+      <section class="section border-t border-line bg-surface" aria-labelledby="earlier">
+        <div class="wrap flex flex-col gap-8">
+          <SectionHeader id="earlier" title={pp.earlierHeading} lead={pp.earlierSub} />
+          <ul class="flex flex-col border-b border-line">
+            {archived.map((p) => (
+              <ProjectRow project={p} />
+            ))}
           </ul>
-        </section>
-      )
-    }
+        </div>
+      </section>
+    )
+  }
 
-    <CtaSection />
+  <div class="pt-16 sm:pt-20 lg:pt-24">
+    <CtaBand trackLabel="work_cta" />
   </div>
 </BaseLayout>

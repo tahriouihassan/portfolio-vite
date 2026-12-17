@@ -118,11 +118,11 @@ export const SKILLS: { group: Localized; items: string[]; itemsFr?: string[] }[]
   },
   {
     group: { en: "Data & infrastructure", fr: "Données & infrastructure" },
-    items: ["PostgreSQL", "MySQL", "Redis", "Docker", "Nginx", "PM2", "DigitalOcean", "Vercel", "Cloudflare"],
+    items: ["PostgreSQL", "MySQL", "Redis", "Prisma", "Docker", "Linux", "Nginx", "PM2", "DigitalOcean", "Vercel", "Railway", "Cloudflare", "GitHub", "CI/CD"],
   },
   {
     group: { en: "Payments & automation", fr: "Paiements & automatisation" },
-    items: ["Mollie", "Stripe", "Playwright", "Puppeteer", "OpenAI", "DeepSeek"],
+    items: ["Mollie", "Stripe", "Playwright", "Puppeteer", "BullMQ", "OpenAI", "DeepSeek"],
   },
   {
     group: { en: "Practices", fr: "Pratiques" },

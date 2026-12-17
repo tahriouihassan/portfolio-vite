@@ -1,0 +1,140 @@
+---
+title: "Tracefox"
+seoTitle: "Tracefox Case Study: A Checkout-Testing SaaS Built Solo"
+description: "My own SaaS, built and run solo: automated checkout testing for e-commerce agencies, with scheduled real-browser runs, step-level failure reports and paid plans."
+tech: ["Next.js", "TypeScript", "PostgreSQL", "Prisma", "Playwright", "BullMQ", "Redis", "Stripe", "Railway"]
+image: "../../assets/featured/tracefox-checkout-testing.png"
+imageAlt: "The Tracefox homepage: 'Catch broken checkouts before customers do', next to a sample failed checkout run that names the step that failed"
+link: "https://tracefox.co"
+featured: true
+status: "active"
+stage: "live"
+order: 2
+role: "Founder & solo developer"
+year: "2025 – present"
+relationship: "My product, built solo"
+team: "Just me: product, design, engineering and operations."
+scope: "Solo · from product to infrastructure"
+outcome: "A live SaaS with a free plan and three paid tiers. Positioning, product, test engine, billing and infrastructure: all built and run by me."
+highlights:
+  - "Product decisions, positioning and pricing"
+  - "Next.js app, PostgreSQL data model and Stripe billing"
+  - "Playwright test engine running on BullMQ background workers"
+relatedServices: ["checkout-audit", "for-founders", "nextjs-developer"]
+glance:
+  problem: "Agencies learn about broken checkouts from clients or lost sales. Uptime monitors and analytics don't show which step failed."
+  role: "Founder and solo developer: positioning, pricing, design, frontend, backend, the browser-automation engine, billing and infrastructure."
+  outcome: "A live SaaS with a free plan and three paid tiers that replays checkouts in a real browser and names the step that failed."
+fr:
+  description: "Mon propre SaaS, construit et exploité seul : des tests automatisés de checkout pour les boutiques en ligne et les agences qui les gèrent, dans un vrai navigateur, avec rapports d'échec étape par étape et formules payantes."
+  outcome: "Un SaaS en ligne avec une formule gratuite et trois formules payantes. Positionnement, produit, moteur de test, facturation et infrastructure : tout construit et exploité par moi."
+  role: "Fondateur et développeur unique"
+  year: "2025 – aujourd'hui"
+  relationship: "Mon produit, construit seul"
+  team: "Moi seul : produit, design, développement et exploitation."
+  imageAlt: "La page d'accueil de Tracefox : « Catch broken checkouts before customers do », à côté d'un exemple de test de checkout en échec qui indique l'étape fautive"
+  scope: "Seul · du produit à l'infrastructure"
+  highlights:
+    - "Décisions produit, positionnement et tarification"
+    - "Application Next.js, modèle de données PostgreSQL et facturation Stripe"
+    - "Moteur de test Playwright exécuté par des workers BullMQ"
+  glance:
+    problem: "Les agences découvrent un checkout cassé par un client ou une baisse des ventes. Le monitoring de disponibilité et les analytics ne montrent pas l'étape fautive."
+    role: "Fondateur et développeur unique : positionnement, tarification, design, frontend, backend, moteur d'automatisation de navigateur, facturation et infrastructure."
+    outcome: "Un SaaS en ligne, avec une formule gratuite et trois formules payantes, qui rejoue les checkouts dans un vrai navigateur et indique l'étape en échec."
+---
+
+import FlowDiagram from "../../components/FlowDiagram.astro";
+
+## Overview
+
+Tracefox is my own product. I built it alone and I run it alone: positioning and pricing, the app, the browser-automation engine, background workers, billing and infrastructure. It's live at [tracefox.co](https://tracefox.co) with a free plan and paid plans.
+
+## Business context
+
+Agencies that look after many online stores usually find out about a broken checkout the worst way: an email from the client, or a dip in sales. A theme update hides the "Add to cart" button, a discount code stops applying, shipping fails for one country. Uptime monitors only check that a page responds. Analytics show that conversion fell, often days later, but not which step broke.
+
+Tracefox replays the checkout flows you set up for each store, in a real browser, on a schedule. When a run fails, the alert names the step that failed and includes a screenshot of every step before it.
+
+- **Creating tests:** generate a test from a store URL, record it with a Chrome extension, or add steps by hand.
+- **Running them:** weekly, daily or hourly, on a desktop, mobile or tablet viewport per test.
+- **Alerts:** email, Slack or webhook, depending on the plan.
+- **Agencies:** one workspace for all client stores, with per-store client reports that agencies can put their own branding on.
+- **Site scans:** checks for tracking scripts, pixels and cookies being added, removed or changed, so a theme update that drops a pixel shows up in a scan rather than weeks later in ad reporting.
+
+## My role and the team
+
+There is no team. Every decision in this case study, product or technical, was mine to make and mine to live with. That's the useful part: I've had to weigh engineering time against what customers will actually pay for, every week.
+
+## Key challenges
+
+**Telling real failures from flaky ones.** Browser tests fail for reasons that aren't bugs: a slow response, an animation, a cookie banner in the way. An alert that cries wolf teaches an agency to ignore it. Tracefox confirms a failure with a re-run before it alerts anyone.
+
+**Failure reports a non-developer can act on.** "Timeout after 30000ms" is useless to an account manager. Reports describe what happened on the page, such as a "Continue to shipping" button that exists but never becomes visible, alongside a screenshot of the page as the test saw it.
+
+**Scheduling against a shared allowance.** Runs come from a monthly pool shared across a workspace, and one hourly test can use up to 744 runs a month. The app forecasts usage before a schedule is switched on and says clearly if runs stop, so monitoring never lapses silently.
+
+**Running real checkouts safely.** Tests stop before payment by default. A test can complete a zero-total order using a 100%-off discount code, which covers the whole flow without charging anyone.
+
+## Architecture
+
+The web app is Next.js and TypeScript on PostgreSQL, through Prisma. Anything slow or scheduled happens outside the web process: the app adds jobs to BullMQ queues in Redis, and a separate worker process picks them up, drives Chromium with Playwright and writes the results back to PostgreSQL. Scheduled work such as due test runs, site scans and monthly client reports goes through the same queues. Billing runs on Stripe subscriptions and email on Resend. The web app and the worker are deployed as separate services on Railway.
+
+<FlowDiagram
+  label="Simplified architecture of Tracefox"
+  caption="Conceptual view of how a scheduled checkout test flows through Tracefox."
+  tiers={[
+    {
+      label: "Users",
+      nodes: [
+        { title: "Agencies and store owners", detail: "Dashboard, reports" },
+        { title: "Chrome extension", detail: "Records test steps" },
+      ],
+    },
+    {
+      label: "Web app",
+      nodes: [
+        { title: "Next.js + TypeScript", detail: "App, API, marketing site", accent: true },
+        { title: "Stripe", detail: "Subscriptions and billing" },
+      ],
+    },
+    {
+      label: "Data & queues",
+      nodes: [
+        { title: "PostgreSQL", detail: "via Prisma" },
+        { title: "Redis + BullMQ", detail: "Job queues and schedules", accent: true },
+      ],
+    },
+    {
+      label: "Worker",
+      nodes: [{ title: "Worker process", detail: "Playwright driving Chromium: test runs, site scans, reports", accent: true }],
+    },
+    {
+      label: "Results",
+      nodes: [
+        { title: "Alerts", detail: "Email, Slack, webhook" },
+        { title: "Step reports", detail: "Screenshots of every step" },
+      ],
+    },
+  ]}
+/>
+
+## Decisions and trade-offs
+
+**Owning the job infrastructure.** In May 2026 I moved every background job from a hosted job-orchestration service (Inngest) to BullMQ and Redis on my own worker process. Two reasons: one less external service on the critical path, and control over how browsers are launched, because a hosted function per job meant starting a fresh Chromium for every run. The trade-off is that I now run and monitor the queue infrastructure myself.
+
+**One job, one buyer.** Tracefox started with a wider scope, including tracking-script and cookie monitoring. Those checks still exist as site scans, but the product today does one main job, catching broken checkouts, for one main buyer: agencies responsible for many client stores. It works the same for a single store.
+
+**Say what it doesn't do.** The homepage lists the limits: Chromium only, emulated mobile rather than real iPhones, no checks on steps that aren't in a test. A monitoring tool that over-promises is worse than none.
+
+**Show the working.** The "what could a broken checkout cost" calculator asks for the store's own numbers, shows every step of the calculation and says it doesn't use an industry incident rate because there isn't one I can source.
+
+## Outcomes
+
+- Tracefox is live, with public pricing: a free plan with one test, then Starter at $29, Pro at $99 and Business at $249 a month, each paid plan with a 7-day trial.
+- Tests run on a schedule in a real browser, and failures are confirmed before anyone is alerted.
+- The whole product, from the marketing site to the worker that runs the browsers, is built and operated by one person.
+
+## Lessons learned
+
+Building a SaaS alone means making every trade-off yourself: what to build, what to leave out, how to price it, how to make it reliable enough that people trust its alerts. It's the same judgment I bring to client and employer products, from the founder's side of the table, and what I offer [SaaS founders who need a technical partner](/for-founders/). For stores and agencies that want a developer to go through the whole purchase path by hand, I also run [checkout audits](/checkout-audit/).

@@ -1,27 +1,45 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import ActionButton from "../components/ActionButton.astro";
-import Icon from "../components/Icon.astro";
+import Button from "../components/Button.astro";
 import { ui } from "../i18n";
 
 // One static 404 serves both locales, so it shows both languages.
 const en = ui.en.notFound;
 const fr = ui.fr.notFound;
+const popular = [
+  { label: "Services", href: "/services/" },
+  { label: "For agencies", href: "/agencies/" },
+  { label: "For SaaS founders", href: "/for-founders/" },
+  { label: "Resume", href: "/resume/" },
+  { label: "Contact", href: "/contact/" },
+];
 ---
 
-<BaseLayout title={en.title} noindex={true}>
-  <div class="flex flex-col gap-6">
-    <h1 class="font-theme_bold text-7xl text-head_text sm:text-8xl">404</h1>
-    <p class="max-w-lg text-lg leading-relaxed">{en.body}</p>
-    <p class="max-w-lg text-base leading-relaxed text-p_text" lang="fr">{fr.body}</p>
-    <div class="flex flex-wrap gap-3">
-      <ActionButton link="/" variant="primary">
-        <Icon name="arrow-right" size={18} class="rotate-180" />{en.home}
-      </ActionButton>
-      <ActionButton link="/projects/">{en.work}</ActionButton>
-      <ActionButton link="/fr/">
-        <span lang="fr">{fr.home}</span>
-      </ActionButton>
+<BaseLayout title={en.title} noindex alternate={null}>
+  <section class="wrap flex min-h-[60vh] flex-col justify-center gap-7 py-20">
+    <p class="font-mono text-sm text-accent">404</p>
+    <h1 class="text-display-lg font-semibold text-ink">{en.title}</h1>
+    <div class="flex max-w-xl flex-col gap-2">
+      <p class="lead">{en.body}</p>
+      <p class="text-ink-3" lang="fr">{fr.body}</p>
     </div>
-  </div>
+    <div class="flex flex-wrap gap-3">
+      <Button href="/" arrow>{en.home}</Button>
+      <Button href="/projects/" variant="secondary">{en.work}</Button>
+      <Button href="/fr/" variant="ghost"><span lang="fr">{fr.home}</span></Button>
+    </div>
+    <nav aria-label="Popular pages" class="border-t border-line pt-6">
+      <ul class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+        {
+          popular.map((p) => (
+            <li>
+              <a href={p.href} class="link-quiet inline-flex min-h-6 items-center">
+                {p.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </section>
 </BaseLayout>

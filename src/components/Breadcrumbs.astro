@@ -1,0 +1,39 @@
+---
+/** Visible breadcrumb trail. Pass the same items to BaseLayout for JSON-LD. */
+import { getLocale, ui } from "../i18n";
+import type { Crumb } from "../lib/seo";
+
+interface Props {
+  items: Crumb[];
+  class?: string;
+}
+const { items, class: className } = Astro.props;
+const locale = getLocale(Astro.url);
+const home: Crumb = { name: ui[locale].home, href: locale === "fr" ? "/fr/" : "/" };
+const trail = [home, ...items];
+---
+
+<nav aria-label={locale === "fr" ? "Fil d'Ariane" : "Breadcrumb"} class:list={["text-sm", className]}>
+  <ol class="flex flex-wrap items-center gap-x-2 gap-y-1 text-ink-3">
+    {
+      trail.map((c, i) => (
+        <li class="flex items-center gap-2">
+          {i > 0 && (
+            <span aria-hidden="true" class="text-line-strong">
+              /
+            </span>
+          )}
+          {i === trail.length - 1 ? (
+            <span aria-current="page" class="text-ink-2">
+              {c.name}
+            </span>
+          ) : (
+            <a href={c.href} class="inline-flex min-h-6 items-center transition-colors hover:text-ink">
+              {c.name}
+            </a>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>

@@ -1,98 +1,170 @@
 ---
+/**
+ * Contact (EN + FR): form first, with booking and direct channels beside it.
+ * Channels and the booking link come from CONTACT in src/consts.ts.
+ */
 import BaseLayout from "../layouts/BaseLayout.astro";
-import SectionHeading from "../components/SectionHeading.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import AvailabilityBadge from "../components/AvailabilityBadge.astro";
 import ContactForm from "../components/ContactForm.astro";
+import FaqList from "../components/FaqList.astro";
+import Button from "../components/Button.astro";
 import Icon from "../components/Icon.astro";
-import SocialIcon from "../components/SocialIcon.astro";
-import { SITE, CONTACT, SOCIALS } from "../consts";
-import { getLocale, ui } from "../i18n";
+import { CONTACT, social } from "../consts";
+import { getLocale, ui, localizePath } from "../i18n";
+import { abs, faqLd } from "../lib/seo";
 
 const locale = getLocale(Astro.url);
 const t = ui[locale];
 const c = t.contactPage;
-const faq = t.faq;
+const path = localizePath("/contact/", locale);
+const crumbs = [{ name: t.nav[5].label, href: path }];
+const linkedin = social("linkedin");
+const newTab = locale === "fr" ? "(nouvel onglet)" : "(opens in a new tab)";
 
-const faqLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: faq.items.map((f) => ({
-    "@type": "Question",
-    name: f.q,
-    acceptedAnswer: { "@type": "Answer", text: f.a },
-  })),
-};
+const channels = [
+  { icon: "mail", label: "Email", value: CONTACT.email, href: `mailto:${CONTACT.email}`, external: false },
+  { icon: "whatsapp", label: c.whatsapp, value: locale === "fr" ? "Envoyer un message" : "Send a message", href: `https://wa.me/${CONTACT.whatsapp}`, external: true },
+  { icon: "linkedin", label: c.linkedin, value: "in/tahrioui-hsn", href: linkedin.url, external: true },
+];
+
+const jsonLd = [
+  {
+    "@type": "ContactPage",
+    "@id": `${abs(path)}#webpage`,
+    url: abs(path),
+    name: t.meta.contact.title,
+    description: t.meta.contact.description,
+    inLanguage: locale,
+    about: { "@id": `${abs("/")}#person` },
+  },
+  faqLd(t.faq.items),
+];
 ---
 
-<BaseLayout title={t.meta.contact.title} description={t.meta.contact.description}>
-  <script slot="head" type="application/ld+json" set:html={JSON.stringify(faqLd)} />
-  <div class="flex flex-col gap-16">
-    <section class="flex flex-col gap-5">
-      <SectionHeading as="h1" title={c.h1} />
-      <p class="max-w-2xl text-base leading-relaxed slg:text-lg">{c.intro}</p>
-    </section>
+<BaseLayout title={t.meta.contact.title} description={t.meta.contact.description} breadcrumbs={crumbs} jsonLd={jsonLd}>
+  <section class="border-b border-line bg-surface">
+    <div class="wrap flex flex-col gap-6 pb-12 pt-8 sm:pt-10 lg:pb-14">
+      <Breadcrumbs items={crumbs} />
+      <p class="eyebrow mt-2">{c.eyebrow}</p>
+      <h1 class="max-w-3xl text-display-lg font-semibold text-ink">{c.h1}</h1>
+      <p class="lead max-w-2xl">{c.intro}</p>
+      <AvailabilityBadge />
+    </div>
+  </section>
 
-    <div class="grid grid-cols-1 gap-10 slg:grid-cols-[1.4fr_1fr]">
-      <div class="rounded-lg border border-border_sm bg-item_back p-6 slg:p-8">
-        <ContactForm />
+  <section class="section-tight">
+    <div class="wrap grid gap-10 lg:grid-cols-12 lg:gap-12">
+      <div class="lg:col-span-7">
+        <div class="card p-5 sm:p-8">
+          <h2 class="mb-6 text-display-sm font-semibold text-ink">{c.formHeading}</h2>
+          <ContactForm />
+        </div>
       </div>
 
-      <aside class="flex flex-col gap-4">
-        <a
-          href={CONTACT.bookingUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-event="book_call_click"
-          data-event-label="contact"
-          class="flex items-center gap-3 rounded-md border border-accent bg-accent px-5 py-4 font-theme_bold text-white transition hover:brightness-110"
-        >
-          <Icon name="calendar" size={20} />
-          {c.book}
-        </a>
-
-        <a
-          href={`mailto:${SITE.email}`}
-          class="flex items-center gap-3 break-all rounded-md border border-border_sm bg-action_back px-5 py-4 text-action_text transition-colors hover:bg-item_hover_back"
-        >
-          <Icon name="mail" size={20} class="shrink-0" />
-          {SITE.email}
-        </a>
-
-        <a
-          href={`https://wa.me/${CONTACT.whatsapp}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="flex items-center gap-3 rounded-md border border-border_sm bg-action_back px-5 py-4 text-action_text transition-colors hover:bg-item_hover_back"
-        >
-          <Icon name="whatsapp" size={20} />
-          {c.whatsapp}
-        </a>
-
-        <div class="flex flex-col gap-2 rounded-md border border-border_sm p-5 text-sm leading-relaxed">
-          <span class="font-theme_bold text-head_text">{c.availability}</span>
-          {c.availabilityBody.map((p) => <p>{p}</p>)}
+      <aside class="flex flex-col gap-6 lg:col-span-5">
+        <div class="relative overflow-hidden rounded-card bg-night p-6 text-night-text sm:p-7">
+          <h2 class="text-lg font-semibold !text-white">{c.bookTitle}</h2>
+          <p class="mt-2 text-[0.9375rem] leading-relaxed">{c.bookBody}</p>
+          <Button href={CONTACT.bookingUrl} variant="inverse" icon="calendar" class="mt-5" trackLabel="contact_aside">{c.book}</Button>
         </div>
 
-        <div class="flex flex-col gap-1">
-          <span class="text-sm font-theme_bold text-head_text">{c.elsewhere}</span>
-          <div class="-ml-2.5 flex gap-1">
-            {SOCIALS.map((s) => <SocialIcon title={s.name} link={s.url} icon={s.icon} />)}
-          </div>
+        <div class="card p-6 sm:p-7">
+          <h2 class="mb-4 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-ink-3">{c.direct}</h2>
+          <ul class="flex flex-col divide-y divide-line">
+            {
+              channels.map((ch) => (
+                <li class="flex items-center gap-3 py-3.5 first:pt-0">
+                  <a
+                    href={ch.href}
+                    target={ch.external ? "_blank" : undefined}
+                    rel={ch.external ? "noopener noreferrer" : undefined}
+                    class="group flex min-w-0 flex-1 items-center gap-4"
+                  >
+                    <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-ink-2 transition-colors group-hover:text-accent" aria-hidden="true">
+                      <Icon name={ch.icon} size={18} />
+                    </span>
+                    <span class="flex min-w-0 flex-col">
+                      <span class="text-sm text-ink-3">{ch.label}</span>
+                      <span class="truncate font-medium text-ink transition-colors group-hover:text-accent">{ch.value}</span>
+                    </span>
+                    {ch.external && <span class="sr-only">{newTab}</span>}
+                  </a>
+                  {ch.icon === "mail" && (
+                    <button
+                      type="button"
+                      data-copy-email={CONTACT.email}
+                      data-copied={c.copied}
+                      aria-label={c.copyLabel}
+                      class="inline-flex min-h-9 shrink-0 items-center rounded-md border border-line bg-white px-2.5 font-mono text-xs font-medium text-ink-2 transition-colors hover:border-line-strong hover:text-ink"
+                    >
+                      <span data-copy-text>{c.copy}</span>
+                    </button>
+                  )}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="card p-6 sm:p-7">
+          <h2 class="mb-3 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-ink-3">{c.availability}</h2>
+          <AvailabilityBadge />
+          <p class="mt-3 flex gap-2 text-sm leading-relaxed text-ink-2">
+            <Icon name="clock" size={16} class="mt-0.5 shrink-0 text-ink-3" />
+            {c.timezone}
+          </p>
+        </div>
+
+        <div class="px-1">
+          <h2 class="mb-4 text-base font-semibold text-ink">{c.nextHeading}</h2>
+          <ol class="flex flex-col gap-3">
+            {
+              c.next.map((n, i) => (
+                <li class="flex gap-3 text-[0.9375rem] leading-relaxed text-ink-2">
+                  <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-line bg-white font-mono text-xs text-ink" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  {n}
+                </li>
+              ))
+            }
+          </ol>
         </div>
       </aside>
     </div>
+  </section>
 
-    <section class="flex flex-col gap-8" aria-labelledby="faq">
-      <SectionHeading id="faq" title={faq.heading} />
-      <div class="grid grid-cols-1 gap-5 slg:grid-cols-2">
-        {
-          faq.items.map((f) => (
-            <div class="flex flex-col gap-2 rounded-lg border border-border_sm bg-item_back p-6">
-              <h3 class="font-theme_bold text-head_text">{f.q}</h3>
-              <p class="text-sm leading-relaxed slg:text-base">{f.a}</p>
-            </div>
-          ))
-        }
-      </div>
-    </section>
-  </div>
+  <section class="section border-t border-line" aria-labelledby="faq">
+    <div class="wrap grid gap-8 lg:grid-cols-12 lg:gap-14">
+      <h2 id="faq" class="text-display-md font-semibold text-ink lg:col-span-4">{t.faq.heading}</h2>
+      <FaqList items={t.faq.items} class="lg:col-span-8" />
+    </div>
+  </section>
 </BaseLayout>
+
+<script>
+  import { track } from "../scripts/analytics";
+
+  // Copy the address for visitors who don't use a mail app.
+  document.querySelectorAll<HTMLButtonElement>("[data-copy-email]").forEach((btn) => {
+    const text = btn.querySelector<HTMLElement>("[data-copy-text]");
+    const original = text?.textContent ?? "";
+    const originalLabel = btn.getAttribute("aria-label") ?? original;
+    const done = btn.dataset.copied ?? "Copied";
+    btn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copyEmail ?? "");
+      } catch {
+        return; // Clipboard blocked: the mailto link next to it still works.
+      }
+      if (text) text.textContent = done;
+      btn.setAttribute("aria-label", done);
+      track("email_copy");
+      setTimeout(() => {
+        if (text) text.textContent = original;
+        btn.setAttribute("aria-label", originalLabel);
+      }, 2000);
+    });
+  });
+</script>

@@ -1,16 +1,20 @@
 ---
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
 import "../styles/global.css";
-import { ViewTransitions } from "astro:transitions";
-import monoLisaBold from "../assets/fonts/MonoLisa-Bold.woff2";
-import monoLisaRegular from "../assets/fonts/MonoLisa-Regular.woff2";
+import geistLatin from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
 import { getLocale, alternates, ui } from "../i18n";
-import TheNavbar from "../components/TheNavbar.astro";
+import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-import { SITE, SOCIALS, LINKS } from "../consts";
+import ConsentBanner from "../components/ConsentBanner.astro";
+import { SITE, SOCIALS, LINKS, ANALYTICS, CONTACT } from "../consts";
+import { PERSON_ID, WEBSITE_ID, breadcrumbLd, type Crumb } from "../lib/seo";
 
 interface Props {
+  /** Page title without the " | Hassan Tahrioui" suffix. Omit for the homepage. */
   title?: string;
   description?: string;
+  /** Social preview image (path under /public or an absolute URL). */
   image?: string;
   imageAlt?: string;
   article?: boolean;
@@ -20,6 +24,13 @@ interface Props {
    * studies with a French version). `null` forces no alternates.
    */
   alternate?: { en: string; fr: string } | null;
+  /** Breadcrumb trail for BreadcrumbList structured data (Home is added automatically). */
+  breadcrumbs?: Crumb[];
+  /** Extra JSON-LD nodes for this page (merged into the site graph). */
+  jsonLd?: Record<string, unknown>[];
+  /** Analytics event fired on page load, e.g. "agency_page_view". */
+  pageEvent?: string;
+  pageLabel?: string;
 }
 
 const {
@@ -30,6 +41,10 @@ const {
   article = false,
   noindex = false,
   alternate,
+  breadcrumbs,
+  jsonLd = [],
+  pageEvent,
+  pageLabel,
 } = Astro.props;
 
 const locale = getLocale(Astro.url);
@@ -39,65 +54,74 @@ const pageTitle = title ? `${title} | ${SITE.name}` : SITE.title;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
 const ogImage = new URL(image, SITE.url).href;
 const alt = alternate === undefined ? alternates(Astro.url.pathname) : alternate;
+const homeCrumb: Crumb = { name: t.home, href: locale === "fr" ? "/fr/" : "/" };
 
-// One stable entity graph on every page; @ids let other pages (About,
-// case studies) refer to the same Person instead of redefining it.
-const personId = `${SITE.url}/#person`;
-const siteLd = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebSite",
-      "@id": `${SITE.url}/#website`,
-      url: `${SITE.url}/`,
-      name: SITE.name,
-      inLanguage: ["en", "fr"],
-      publisher: { "@id": personId },
-    },
-    {
-      "@type": "Person",
-      "@id": personId,
-      name: SITE.name,
-      givenName: "Hassan",
-      familyName: "Tahrioui",
-      jobTitle: SITE.role,
-      description: ui.en.meta.home.description,
-      url: `${SITE.url}/`,
-      email: `mailto:${SITE.email}`,
-      address: { "@type": "PostalAddress", addressCountry: "MA" },
-      knowsLanguage: ["ar", "en", "fr"],
-      sameAs: SOCIALS.map((s) => s.url),
-      knowsAbout: [
-        "Technical leadership",
-        "Software architecture",
-        "Full-stack development",
-        "Laravel",
-        "PHP",
-        "Next.js",
-        "React",
-        "Vue.js",
-        "Nuxt",
-        "TypeScript",
-        "Node.js",
-        "Strapi",
-        "PostgreSQL",
-        "Redis",
-        "Payment integration",
-        "Multi-brand platforms",
-        "Internationalization",
-        "Technical SEO",
-        "DevOps",
-      ],
-    },
-    {
-      "@type": "Organization",
-      "@id": `${SITE.url}/#tracefox`,
-      name: "Tracefox",
-      url: LINKS.tracefox,
-      description: "Automated checkout testing for ecommerce stores and agencies.",
-      founder: { "@id": personId },
-    },
-  ],
+// One entity graph on every page; @ids let pages refer to the same Person.
+const graph: Record<string, unknown>[] = [
+  {
+    "@type": "WebSite",
+    "@id": WEBSITE_ID,
+    url: `${SITE.url}/`,
+    name: SITE.name,
+    inLanguage: ["en", "fr"],
+    publisher: { "@id": PERSON_ID },
+  },
+  {
+    "@type": "Person",
+    "@id": PERSON_ID,
+    name: SITE.name,
+    givenName: SITE.givenName,
+    familyName: SITE.familyName,
+    jobTitle: SITE.role,
+    description: ui.en.meta.home.description,
+    url: `${SITE.url}/`,
+    email: `mailto:${CONTACT.email}`,
+    address: { "@type": "PostalAddress", addressCountry: "MA" },
+    knowsLanguage: ["ar", "en", "fr"],
+    sameAs: SOCIALS.map((s) => s.url),
+    knowsAbout: [
+      "Technical leadership",
+      "Software architecture",
+      "Full-stack development",
+      "Laravel",
+      "PHP",
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Node.js",
+      "Vue.js",
+      "Nuxt",
+      "Strapi",
+      "PostgreSQL",
+      "MySQL",
+      "Redis",
+      "Playwright",
+      "Payment integration",
+      "E-commerce",
+      "Technical SEO",
+    ],
+  },
+  {
+    "@type": "Organization",
+    "@id": `${SITE.url}/#tracefox`,
+    name: "Tracefox",
+    url: LINKS.tracefox,
+    description: "Automated checkout testing for e-commerce stores and agencies.",
+    founder: { "@id": PERSON_ID },
+  },
+  ...(breadcrumbs?.length ? [breadcrumbLd([homeCrumb, ...breadcrumbs])] : []),
+  ...jsonLd,
+];
+const siteLd = { "@context": "https://schema.org", "@graph": graph };
+
+const analyticsConfig = {
+  ga4Id: ANALYTICS.ga4Id,
+  requireConsent: ANALYTICS.requireConsent,
+  plausibleDomain: ANALYTICS.plausibleDomain,
+  umamiWebsiteId: ANALYTICS.umamiWebsiteId,
+  umamiSrc: ANALYTICS.umamiSrc,
+  attributionStorage: ANALYTICS.attributionStorage,
+  debug: ANALYTICS.debug,
 };
 ---
 
@@ -107,18 +131,12 @@ const siteLd = {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#4F46E5" />
-    <meta name="theme-color" content="#202026" />
+    <meta name="theme-color" content="#FFFFFF" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-
-    <!-- Mono faces set headings and above-the-fold labels; preloading both
-         avoids a swap shift (body text is system sans and needs no download). -->
-    <link rel="preload" href={monoLisaBold} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={monoLisaRegular} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
 
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
@@ -144,82 +162,32 @@ const siteLd = {
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:alt" content={imageAlt} />
-    {image === "/og.png" && (
-      <>
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-      </>
-    )}
-
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={pageTitle} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImage} />
-
-    <script type="application/ld+json" set:html={JSON.stringify(siteLd)} />
-
-    <ViewTransitions />
-
-    <slot name="head" />
-
     {
-      SITE.ga && (
+      image.startsWith("/og") && (
         <>
-          <script async src={`https://www.googletagmanager.com/gtag/js?id=${SITE.ga}`} />
-          <script is:inline define:vars={{ ga: SITE.ga }}>
-            window.dataLayer = window.dataLayer || [];
-            function gtag() {
-              dataLayer.push(arguments);
-            }
-            window.gtag = gtag;
-            gtag("js", new Date());
-            gtag("config", ga);
-
-            // Extra page_views on view-transition (soft) navigations.
-            document.addEventListener("astro:page-load", function () {
-              if (window.__gaFirstLoad) {
-                gtag("event", "page_view", {
-                  page_location: location.href,
-                  page_title: document.title,
-                });
-              } else {
-                window.__gaFirstLoad = true;
-              }
-            });
-
-            // Conversion click events. Elements can name their own event with
-            // data-event="..."; outbound contact links are tracked by URL.
-            document.addEventListener("click", function (e) {
-              var el = e.target && e.target.closest ? e.target.closest("[data-event], a[href]") : null;
-              if (!el) return;
-              var params = { page_path: location.pathname };
-              if (el.dataset && el.dataset.event) {
-                if (el.dataset.eventLabel) params.label = el.dataset.eventLabel;
-                gtag("event", el.dataset.event, params);
-                return;
-              }
-              var h = el.href || "";
-              if (h.indexOf("calendly.com") > -1) gtag("event", "book_call_click", params);
-              else if (h.indexOf("wa.me") > -1) gtag("event", "whatsapp_click", params);
-              else if (h.indexOf("mailto:") === 0) gtag("event", "email_click", params);
-              else if (h.indexOf("upwork.com") > -1) gtag("event", "upwork_click", params);
-              else if (h.indexOf("linkedin.com") > -1) gtag("event", "linkedin_click", params);
-              else if (h.indexOf("github.com") > -1) gtag("event", "github_click", params);
-            });
-          </script>
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
         </>
       )
     }
 
-    <!-- Scroll reveal: tags below-the-fold blocks after load so nothing is
-         hidden without JS; re-runs after each view transition. -->
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(siteLd)} />
+    <script is:inline type="application/json" id="analytics-config" set:html={JSON.stringify(analyticsConfig)} />
+
+    <!-- Scroll reveal: tags below-the-fold [data-reveal] blocks after load, so
+         nothing is hidden without JS or with reduced motion. -->
     <script is:inline>
       (function () {
-        function initReveal() {
-          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-          if (!("IntersectionObserver" in window)) return;
-          var blocks = document.querySelectorAll("main > :first-child > *");
+        if (!("IntersectionObserver" in window)) return;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        document.addEventListener("DOMContentLoaded", function () {
           var io = new IntersectionObserver(
             function (entries) {
               entries.forEach(function (en) {
@@ -229,34 +197,35 @@ const siteLd = {
                 }
               });
             },
-            { threshold: 0.06 }
+            { threshold: 0.08, rootMargin: "0px 0px -40px 0px" }
           );
-          blocks.forEach(function (el) {
-            if (el.classList.contains("reveal-init")) return;
-            if (el.getBoundingClientRect().top > window.innerHeight * 0.92) {
+          document.querySelectorAll("[data-reveal]").forEach(function (el) {
+            if (el.getBoundingClientRect().top > window.innerHeight * 0.9) {
               el.classList.add("reveal-init");
               io.observe(el);
             }
           });
-        }
-        document.addEventListener("astro:page-load", initReveal);
+        });
       })();
     </script>
+
+    <slot name="head" />
   </head>
-  <body>
+  <body data-page-event={pageEvent} data-page-label={pageLabel}>
     <a
       href="#main"
-      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-btn_back focus:px-4 focus:py-2 focus:text-btn_text"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[60] focus:rounded-btn focus:bg-ink focus:px-4 focus:py-2.5 focus:text-sm focus:font-medium focus:text-white"
     >
       {t.skip}
     </a>
-    <TheNavbar alternate={alt} />
-    <main
-      id="main"
-      class="mx-auto mb-24 mt-16 max-w-6xl px-5 pb-28 sm:mb-20 sm:mt-28 sm:px-10 sm:pb-24 slg:px-12 lg:mt-36"
-    >
+    <Header alternate={alt} />
+    <main id="main" tabindex="-1" class="outline-none">
       <slot />
     </main>
     <Footer />
+    <ConsentBanner />
+    <script>
+      import "../scripts/analytics";
+    </script>
   </body>
 </html>

@@ -1,134 +1,382 @@
 ---
+/**
+ * Contact form → Web3Forms (https://web3forms.com).
+ *
+ * The access key in consts.ts is a public form ID, not a secret: Web3Forms
+ * only delivers to the inbox it was registered with. Messages are sent
+ * from the browser; nothing passes through a server of ours.
+ *
+ * Safeguards (all client-side, Web3Forms adds its own spam filtering and
+ * rate limits on top):
+ *  - Accessible validation with an error summary and per-field messages
+ *  - Honeypot (`botcheck`) and a minimum fill time
+ *  - One submission in flight at a time; the same message can't be sent twice
+ *  - At most 3 sends per 10 minutes per browser session
+ *  - Success is only shown when Web3Forms answers { success: true }
+ *
+ * `?service=<key>` preselects the engagement type (see src/data/contact.ts).
+ * Analytics receive the engagement type and outcome only, never the
+ * contents of the form.
+ */
 import { CONTACT, SITE } from "../consts";
 import { getLocale, ui } from "../i18n";
+import { ENGAGEMENT_OPTIONS, BUDGET_OPTIONS, START_OPTIONS, SERVICE_PRESETS } from "../data/contact";
 import Icon from "./Icon.astro";
 
 const locale = getLocale(Astro.url);
 const t = ui[locale].form;
+const errors = { ...t.errors, email: CONTACT.email };
+const opt = (label: string) => `${label} <span class="font-normal text-ink-3">(${t.optional})</span>`;
 ---
 
-<form
-  id="contact-form"
-  class="flex flex-col gap-5"
-  action="https://api.web3forms.com/submit"
-  method="POST"
-  data-msg-sending={t.sending}
-  data-msg-ok={t.ok}
-  data-msg-fail={t.fail}
-  data-msg-network={t.network}
->
-  <input type="hidden" name="access_key" value={CONTACT.web3formsKey} />
-  <input type="hidden" name="subject" value={`New enquiry from tahrioui.me (${SITE.name})`} />
-  <input type="hidden" name="from_name" value={`${SITE.name} portfolio`} />
-  <!-- Honeypot: bots fill this, humans don't. -->
-  <input type="checkbox" name="botcheck" class="hidden" style="display:none" tabindex="-1" autocomplete="off" />
-
-  <div class="grid gap-5 sm:grid-cols-2">
-    <label class="flex flex-col gap-2 text-sm">
-      <span class="font-theme_bold text-head_text">{t.name}</span>
-      <input name="name" required autocomplete="name" class="input" placeholder={t.namePh} />
-    </label>
-    <label class="flex flex-col gap-2 text-sm">
-      <span class="font-theme_bold text-head_text">{t.email}</span>
-      <input type="email" name="email" required autocomplete="email" class="input" placeholder={t.emailPh} />
-    </label>
-  </div>
-
-  <label class="flex flex-col gap-2 text-sm">
-    <span class="font-theme_bold text-head_text">{t.topic}</span>
-    <select name="topic" required class="input">
-      {t.topics.map((o) => <option value={o}>{o}</option>)}
-    </select>
-  </label>
-
-  <label class="flex flex-col gap-2 text-sm">
-    <span class="font-theme_bold text-head_text">{t.details}</span>
-    <textarea name="message" required rows="6" class="input resize-y" placeholder={t.detailsPh}></textarea>
-  </label>
-
-  <div class="flex flex-wrap items-center gap-4">
-    <button
-      type="submit"
-      class="inline-flex items-center gap-2 rounded-md border border-accent bg-accent px-6 py-3 font-theme_bold text-white transition hover:brightness-110 disabled:opacity-60"
-    >
-      <Icon name="mail" size={18} /> {t.send}
-    </button>
-    <p id="form-status" class="text-sm" role="status" aria-live="polite"></p>
-  </div>
-</form>
-
-<!-- Replaces the form after a successful send. -->
-<!-- Toggled with classes, not the hidden attribute: Tailwind's display utilities override [hidden]. -->
-<div id="form-success" class="hidden flex-col gap-4" role="status" tabindex="-1">
-  <p class="flex items-center gap-2 font-theme_bold text-lg text-head_text">
-    <Icon name="check" size={22} class="text-[#4ade80]" />{t.okTitle}
-  </p>
-  <p class="text-base leading-relaxed">{t.okBody}</p>
-  <a
-    href={CONTACT.bookingUrl}
-    target="_blank"
-    rel="noopener noreferrer"
-    data-event="book_call_click"
-    data-event-label="form_success"
-    class="inline-flex w-fit items-center gap-2 rounded-md border border-accent bg-accent px-5 py-3 font-theme_bold text-white transition hover:brightness-110"
+<div class="contact-form-root">
+  <form
+    id="contact-form"
+    class="flex flex-col gap-6"
+    action="https://api.web3forms.com/submit"
+    method="POST"
+    novalidate
+    data-presets={JSON.stringify(SERVICE_PRESETS)}
+    data-errors={JSON.stringify(errors)}
+    data-sending={t.sending}
+    data-site={SITE.url.replace(/^https?:\/\//, "")}
   >
-    <Icon name="calendar" size={18} />{ui[locale].cta.book}
-  </a>
+    <div id="form-errors" class="rounded-btn border border-danger/30 bg-danger-soft p-4 text-sm text-danger" role="alert" tabindex="-1" hidden>
+      <p class="font-medium">{t.errors.summary}</p>
+      <ul class="mt-2 list-disc pl-5" data-summary-list></ul>
+    </div>
+
+    <input type="hidden" name="access_key" value={CONTACT.web3formsKey} />
+    <input type="hidden" name="subject" value={`New enquiry from ${SITE.url.replace(/^https?:\/\//, "")}`} />
+    <input type="hidden" name="from_name" value={`${SITE.name}: website`} />
+    <input type="hidden" name="service" value="" />
+    <input type="hidden" name="page" value="" />
+    <input type="hidden" name="attribution" value="" />
+    <!-- Honeypot: invisible to people, tempting to bots. -->
+    <div class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+      <label>Leave this empty <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" /></label>
+    </div>
+
+    <div class="grid gap-5 sm:grid-cols-2">
+      <div class="flex flex-col gap-2">
+        <label for="cf-name" class="field-label">{t.name}</label>
+        <input id="cf-name" name="name" required autocomplete="name" maxlength="120" class="input" placeholder={t.namePh} aria-describedby="cf-name-error" />
+        <p id="cf-name-error" class="field-error" hidden></p>
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="cf-email" class="field-label">{t.email}</label>
+        <input
+          id="cf-email"
+          type="email"
+          name="email"
+          required
+          autocomplete="email"
+          inputmode="email"
+          spellcheck="false"
+          maxlength="200"
+          class="input"
+          placeholder={t.emailPh}
+          aria-describedby="cf-email-error"
+        />
+        <p id="cf-email-error" class="field-error" hidden></p>
+      </div>
+    </div>
+
+    <div class="grid gap-5 sm:grid-cols-2">
+      <div class="flex flex-col gap-2">
+        <label for="cf-company" class="field-label" set:html={opt(t.company)} />
+        <input id="cf-company" name="company" autocomplete="organization" maxlength="160" class="input" placeholder={t.companyPh} />
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="cf-engagement" class="field-label" set:html={opt(t.engagement)} />
+        <select id="cf-engagement" name="engagement" class="input">
+          <option value="">{t.engagementPh}</option>
+          {
+            ENGAGEMENT_OPTIONS.map((o) => (
+              <option value={o.key} data-label={o.label.en} data-hide-budget={o.hideBudget ? "true" : undefined}>
+                {o.label[locale]}
+              </option>
+            ))
+          }
+        </select>
+      </div>
+    </div>
+
+    <div class="grid gap-5 sm:grid-cols-2">
+      <div class="flex flex-col gap-2" data-budget-field>
+        <label for="cf-budget" class="field-label" set:html={opt(t.budget)} />
+        <select id="cf-budget" name="budget" class="input">
+          <option value="">{t.budgetPh}</option>
+          {BUDGET_OPTIONS.map((b) => <option value={b.en}>{b[locale]}</option>)}
+        </select>
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="cf-start" class="field-label" set:html={opt(t.start)} />
+        <select id="cf-start" name="start" class="input">
+          <option value="">{t.startPh}</option>
+          {START_OPTIONS.map((s) => <option value={s.en}>{s[locale]}</option>)}
+        </select>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label for="cf-message" class="field-label">{t.message}</label>
+      <textarea id="cf-message" name="message" required rows="6" maxlength="5000" class="input min-h-[9rem] resize-y" placeholder={t.messagePh} aria-describedby="cf-message-error"
+      ></textarea>
+      <p id="cf-message-error" class="field-error" hidden></p>
+    </div>
+
+    <p class="text-sm leading-relaxed text-ink-3" set:html={t.privacyHtml} />
+
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+      <button type="submit" class="btn btn-primary btn-lg w-full sm:w-auto" data-submit>
+        <span class="inline-flex h-4 w-4 items-center justify-center" aria-hidden="true">
+          <Icon name="mail" size={18} class="[[aria-busy=true]_&]:hidden" />
+          <svg class="hidden h-4 w-4 animate-spin [[aria-busy=true]_&]:block" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity="0.3" stroke-width="3"></circle>
+            <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
+          </svg>
+        </span>
+        <span data-submit-label>{t.send}</span>
+      </button>
+      <p id="form-status" class="text-sm text-ink-2" role="status" aria-live="polite"></p>
+    </div>
+  </form>
+
+  <!-- Replaces the form after a confirmed send. -->
+  <div id="form-success" class="flex flex-col items-start gap-4 py-4" tabindex="-1" hidden>
+    <span class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-success-soft text-success" aria-hidden="true">
+      <Icon name="check" size={22} />
+    </span>
+    <h3 class="text-xl font-semibold tracking-tight text-ink">{t.okTitle}</h3>
+    <p class="max-w-md leading-relaxed text-ink-2">{t.okBody}</p>
+    <a href={CONTACT.bookingUrl} target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-track-label="form_success">
+      <Icon name="calendar" size={18} />
+      {ui[locale].cta.book}
+      <span class="sr-only">{locale === "fr" ? "(nouvel onglet)" : "(opens in a new tab)"}</span>
+    </a>
+  </div>
 </div>
 
-<script is:inline data-astro-rerun>
-  (function () {
-    var form = document.getElementById("contact-form");
-    var status = document.getElementById("form-status");
-    if (!form || form.dataset.bound) return;
-    form.dataset.bound = "1";
-    // ?topic=role or ?topic=project preselects the enquiry type.
-    var preset = { project: 0, role: 1 }[new URLSearchParams(location.search).get("topic")];
-    var topicSelect = form.querySelector('select[name="topic"]');
-    if (topicSelect && preset !== undefined) topicSelect.selectedIndex = preset;
-    form.addEventListener("submit", async function (e) {
-      e.preventDefault();
-      var btn = form.querySelector('button[type="submit"]');
-      btn.disabled = true;
-      status.textContent = form.dataset.msgSending;
-      status.style.color = "#b1b1b1";
+<script>
+  import { track, getAttribution } from "../scripts/analytics";
+
+  const form = document.getElementById("contact-form") as HTMLFormElement | null;
+  if (form) init(form);
+
+  function init(form: HTMLFormElement) {
+    const E = JSON.parse(form.dataset.errors ?? "{}") as Record<string, string>;
+    const presets = JSON.parse(form.dataset.presets ?? "{}") as Record<string, string>;
+    const status = document.getElementById("form-status")!;
+    const summary = document.getElementById("form-errors")!;
+    const summaryList = summary.querySelector("[data-summary-list]")!;
+    const success = document.getElementById("form-success")!;
+    const submit = form.querySelector<HTMLButtonElement>("[data-submit]")!;
+    const submitLabel = form.querySelector<HTMLElement>("[data-submit-label]")!;
+    const engagement = form.elements.namedItem("engagement") as HTMLSelectElement;
+    const budgetField = form.querySelector<HTMLElement>("[data-budget-field]")!;
+    const budget = form.elements.namedItem("budget") as HTMLSelectElement;
+    const field = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+
+    const loadedAt = Date.now();
+    let started = false;
+    let attempted = false;
+    let sending = false;
+    let warnedFast = false;
+
+    // ── Presets: ?service=agency, ?service=laravel-rescue, ?topic=role…
+    const params = new URLSearchParams(location.search);
+    const raw = (params.get("service") ?? params.get("topic") ?? "").toLowerCase().slice(0, 60);
+    const key = presets[raw];
+    if (key) engagement.value = key;
+    field("service").value = raw;
+    field("page").value = document.referrer && new URL(document.referrer).host === location.host ? new URL(document.referrer).pathname : "";
+    syncBudget();
+    engagement.addEventListener("change", syncBudget);
+
+    function syncBudget() {
+      const hide = engagement.selectedOptions[0]?.dataset.hideBudget === "true";
+      budgetField.hidden = hide;
+      if (hide) budget.value = "";
+    }
+
+    // ── Analytics: first interaction only, no field contents.
+    form.addEventListener("focusin", () => {
+      if (started) return;
+      started = true;
+      track("contact_form_start", { engagement: engagement.value || "none", service: raw || "none" });
+    });
+
+    // ── Validation
+    const rules: { name: string; check: (v: string) => string | null }[] = [
+      { name: "name", check: (v) => (v.trim() ? null : E.nameRequired) },
+      {
+        name: "email",
+        check: (v) => (!v.trim() ? E.emailRequired : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? null : E.emailInvalid),
+      },
+      {
+        name: "message",
+        check: (v) => (!v.trim() ? E.messageRequired : v.trim().length < 20 ? E.messageShort : null),
+      },
+    ];
+
+    function showFieldError(name: string, msg: string | null) {
+      const input = field(name);
+      const err = document.getElementById(`cf-${name}-error`)!;
+      input.setAttribute("aria-invalid", msg ? "true" : "false");
+      err.textContent = msg ?? "";
+      err.hidden = !msg;
+    }
+
+    function validate(): { name: string; msg: string }[] {
+      const failed: { name: string; msg: string }[] = [];
+      for (const r of rules) {
+        const msg = r.check(field(r.name).value);
+        showFieldError(r.name, msg);
+        if (msg) failed.push({ name: r.name, msg });
+      }
+      return failed;
+    }
+
+    // Re-check a field as it's corrected, once the user has tried to send.
+    for (const r of rules) {
+      field(r.name).addEventListener("input", () => {
+        if (!attempted) return;
+        const msg = r.check(field(r.name).value);
+        showFieldError(r.name, msg);
+        if (!form.querySelector('[aria-invalid="true"]')) summary.hidden = true;
+      });
+    }
+
+    function showSummary(failed: { name: string; msg: string }[]) {
+      summaryList.innerHTML = "";
+      for (const f of failed) {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = `#cf-${f.name}`;
+        a.className = "underline underline-offset-2";
+        a.textContent = f.msg;
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          field(f.name).focus();
+        });
+        li.append(a);
+        summaryList.append(li);
+      }
+      summary.hidden = false;
+      summary.focus();
+    }
+
+    function setStatus(text: string, tone: "info" | "error" = "info", withEmail = false) {
+      status.textContent = text;
+      status.className = `text-sm ${tone === "error" ? "text-danger" : "text-ink-2"}`;
+      if (withEmail) {
+        const a = document.createElement("a");
+        a.href = `mailto:${E.email}`;
+        a.className = "font-medium underline underline-offset-2";
+        a.textContent = E.email;
+        status.append(" ", a, ".");
+      }
+    }
+
+    function setBusy(busy: boolean) {
+      sending = busy;
+      submit.disabled = busy;
+      submit.setAttribute("aria-busy", String(busy));
+      submitLabel.textContent = busy ? (form.dataset.sending ?? "…") : submitLabel.dataset.idle!;
+    }
+    submitLabel.dataset.idle = submitLabel.textContent ?? "";
+
+    // ── Duplicate + rate-limit bookkeeping (per browser session).
+    const SENT_KEY = "ht.form.sent";
+    const read = (): { h: string; t: number }[] => {
       try {
-        var res = await fetch(form.action, {
+        return JSON.parse(sessionStorage.getItem(SENT_KEY) ?? "[]");
+      } catch {
+        return [];
+      }
+    };
+    const fingerprint = (email: string, message: string) => {
+      const s = `${email.trim().toLowerCase()}|${message.trim().replace(/\s+/g, " ")}`;
+      let h = 0;
+      for (let i = 0; i < s.length; i++) h = (Math.imul(31, h) + s.charCodeAt(i)) | 0;
+      return String(h);
+    };
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (sending) return;
+      attempted = true;
+      setStatus("");
+
+      const failed = validate();
+      if (failed.length) {
+        showSummary(failed);
+        track("contact_form_error", { reason: "validation", fields: failed.map((f) => f.name).join(",") });
+        return;
+      }
+      summary.hidden = true;
+
+      // Bots: the honeypot is filled. Pretend nothing happened.
+      if ((form.elements.namedItem("botcheck") as HTMLInputElement).checked) return;
+
+      // Too fast to be a person typing: ask once, then let it through.
+      if (Date.now() - loadedAt < 3000 && !warnedFast) {
+        warnedFast = true;
+        setStatus(E.tooFast, "error");
+        return;
+      }
+
+      const sent = read().filter((s) => Date.now() - s.t < 10 * 60 * 1000);
+      const fp = fingerprint(field("email").value, field("message").value);
+      if (sent.some((s) => s.h === fp)) {
+        setStatus(E.duplicate);
+        track("contact_form_error", { reason: "duplicate" });
+        return;
+      }
+      if (sent.length >= 3) {
+        setStatus(E.rateLimited, "error", true);
+        track("contact_form_error", { reason: "rate_limited" });
+        return;
+      }
+
+      // Subject line tells me what the enquiry is about at a glance.
+      const label = engagement.selectedOptions[0]?.dataset.label;
+      field("subject").value = `New enquiry${label ? `: ${label}` : ""} (${form.dataset.site})`;
+      const attr = getAttribution();
+      field("attribution").value = attr ? Object.entries(attr).map(([k, v]) => `${k}=${v}`).join("; ") : "";
+
+      setBusy(true);
+      setStatus(form.dataset.sending ?? "");
+      try {
+        const res = await fetch(form.action, {
           method: "POST",
           headers: { Accept: "application/json" },
           body: new FormData(form),
         });
-        var data = await res.json();
-        if (res.ok) {
-          if (typeof window.gtag === "function") {
-            var topic = form.querySelector('select[name="topic"]');
-            window.gtag("event", "contact_form_submit", {
-              topic_index: topic ? topic.selectedIndex : -1,
-              page_path: location.pathname,
-            });
-          }
-          form.reset();
-          var done = document.getElementById("form-success");
-          if (done) {
-            status.textContent = "";
-            form.classList.add("hidden");
-            done.classList.remove("hidden");
-            done.classList.add("flex");
-            done.focus();
-          } else {
-            status.textContent = form.dataset.msgOk;
-            status.style.color = "#4ade80";
-          }
-        } else {
-          status.textContent = data.message || form.dataset.msgFail;
-          status.style.color = "#f87171";
+        let data: { success?: boolean } = {};
+        try {
+          data = await res.json();
+        } catch {
+          /* non-JSON error page */
         }
-      } catch (err) {
-        status.textContent = form.dataset.msgNetwork;
-        status.style.color = "#f87171";
+        if (res.ok && data.success === true) {
+          sessionStorage.setItem(SENT_KEY, JSON.stringify([...sent, { h: fp, t: Date.now() }]));
+          track("contact_form_submit", { engagement: engagement.value || "none", service: raw || "none" });
+          form.reset();
+          form.hidden = true;
+          success.hidden = false;
+          success.focus();
+        } else {
+          setStatus(E.server, "error", true);
+          track("contact_form_error", { reason: "server", status: res.status });
+        }
+      } catch {
+        setStatus(E.network, "error", true);
+        track("contact_form_error", { reason: "network" });
       } finally {
-        btn.disabled = false;
+        setBusy(false);
       }
     });
-  })();
+  }
 </script>

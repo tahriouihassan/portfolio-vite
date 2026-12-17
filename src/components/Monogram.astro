@@ -1,0 +1,25 @@
+---
+/**
+ * The "HT" mark. Same drawing as public/favicon.svg (and the PNG icons
+ * generated from it by scripts/icons.mjs), so header and browser tab match.
+ */
+interface Props {
+  size?: "sm" | "md";
+  class?: string;
+}
+const { size = "md", class: className } = Astro.props;
+const px = size === "md" ? 32 : 28;
+---
+
+<svg
+  aria-hidden="true"
+  width={px}
+  height={px}
+  viewBox="0 0 32 32"
+  class:list={["shrink-0", className]}
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <rect width="32" height="32" rx="7" fill="#111827"></rect>
+  <path fill="#fff" d="M6.75 9h2.7v5.65h4.1V9h2.7v14h-2.7v-5.85h-4.1V23h-2.7zM17.6 9h8.15v2.55H23.03V23h-2.7V11.55H17.6z"></path>
+  <rect x="23.9" y="20.3" width="2.7" height="2.7" rx=".5" fill="#4F7BFF"></rect>
+</svg>

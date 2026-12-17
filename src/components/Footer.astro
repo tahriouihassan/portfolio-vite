@@ -1,55 +1,107 @@
 ---
+import { getCollection } from "astro:content";
+import Icon from "./Icon.astro";
+import Monogram from "./Monogram.astro";
 import { SOCIALS, SITE, CONTACT } from "../consts";
 import { getLocale, ui, localizePath } from "../i18n";
-import SocialIcon from "./SocialIcon.astro";
-import Icon from "./Icon.astro";
+import { SERVICE_PAGES, AUDIENCE_PAGES } from "../data/services";
+import { publishedInsights } from "../lib/insights";
 
 const locale = getLocale(Astro.url);
 const t = ui[locale];
 const year = new Date().getFullYear();
+const hasInsights = publishedInsights(await getCollection("insights")).length > 0;
+
+const serviceLinks = [
+  ...SERVICE_PAGES.map((s) => ({ href: `/${s.slug}/`, label: locale === "fr" ? s.fr.name : s.name })),
+  { href: AUDIENCE_PAGES.agencies.href, label: locale === "fr" ? "Pour les agences" : "For agencies" },
+  { href: AUDIENCE_PAGES["for-founders"].href, label: locale === "fr" ? "Pour les fondateurs SaaS" : "For SaaS founders" },
+];
+const exploreLinks = [
+  ...t.nav.filter((n) => !["/agencies/"].includes(n.href)).map((n) => ({ href: localizePath(n.href, locale), label: n.label })),
+  ...(hasInsights ? [{ href: "/insights/", label: t.footer.insights }] : []),
+];
 ---
 
-<footer class="border-t border-border_sm">
-  <div class="mx-auto flex max-w-6xl flex-col gap-10 px-5 pb-28 pt-14 sm:px-10 sm:pb-14 slg:px-12">
-    <div class="flex flex-col gap-8 slg:flex-row slg:items-start slg:justify-between">
-      <div class="flex max-w-md flex-col gap-3">
-        <span class="font-logo text-3xl" aria-hidden="true">{SITE.logo}</span>
-        <p class="text-sm leading-relaxed">
-          {t.footer.blurb}
-          <a href={t.contactHref} class="text-head_text underline decoration-link_border underline-offset-4 hover:text-link_text_hover">
-            {t.footer.talk}
-          </a>
-        </p>
-      </div>
-
-      <nav class="flex flex-col gap-2 text-sm" aria-label={t.footer.navigate}>
-        <span class="font-theme_bold text-head_text">{t.footer.navigate}</span>
-        {t.nav.map((i) => <a href={i.href} class="w-fit hover:text-head_text">{i.label}</a>)}
-        <a href={t.resumeHref} class="w-fit hover:text-head_text" data-event="resume_click" data-event-label="footer">{t.footer.resume}</a>
-        <a href={t.contactHref} class="w-fit hover:text-head_text">{t.footer.contact}</a>
-        <a href={localizePath("/privacy", locale)} class="w-fit hover:text-head_text">{t.footer.privacy}</a>
-      </nav>
-
-      <div class="flex flex-col gap-3 text-sm">
-        <span class="font-theme_bold text-head_text">{t.footer.getInTouch}</span>
-        <a href={`mailto:${SITE.email}`} class="flex w-fit items-center gap-2 hover:text-head_text">
-          <Icon name="mail" size={16} />{SITE.email}
-        </a>
-        <a href={CONTACT.bookingUrl} target="_blank" rel="noopener noreferrer" class="flex w-fit items-center gap-2 hover:text-head_text">
-          <Icon name="calendar" size={16} />{t.footer.book}
-        </a>
-        <a href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener noreferrer" class="flex w-fit items-center gap-2 hover:text-head_text">
-          <Icon name="whatsapp" size={16} />{t.footer.whatsapp}
-        </a>
-        <div class="-ml-2 mt-1 flex gap-1">
-          {SOCIALS.map((s) => <SocialIcon title={s.name} link={s.url} icon={s.icon} />)}
-        </div>
-      </div>
+<footer class="border-t border-line bg-surface">
+  <div class="wrap grid gap-12 py-14 sm:py-16 lg:grid-cols-[1.3fr_1fr_0.8fr_1fr] lg:gap-10">
+    <div class="flex max-w-sm flex-col gap-4">
+      <a href={locale === "fr" ? "/fr/" : "/"} class="flex w-fit items-center gap-2.5">
+        <Monogram />
+        <span class="font-semibold tracking-tight text-ink">{SITE.name}</span>
+      </a>
+      <p class="text-sm leading-relaxed text-ink-2">{t.footer.blurb}</p>
+      <p class="text-sm text-ink-3">{t.footer.location}</p>
     </div>
 
-    <div class="flex flex-col gap-1 border-t border-border_sm pt-6 text-xs text-p_text sm:flex-row sm:justify-between">
+    <nav aria-label={t.footer.services} class="flex flex-col gap-3 text-sm">
+      <h2 class="font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink-3">{t.footer.services}</h2>
+      <ul class="flex flex-col gap-2.5">
+        {serviceLinks.map((l) => <li><a href={l.href} class="inline-flex min-h-6 items-center text-ink-2 transition-colors hover:text-ink">{l.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <nav aria-label={t.footer.explore} class="flex flex-col gap-3 text-sm">
+      <h2 class="font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink-3">{t.footer.explore}</h2>
+      <ul class="flex flex-col gap-2.5">
+        {exploreLinks.map((l) => <li><a href={l.href} class="inline-flex min-h-6 min-w-6 items-center text-ink-2 transition-colors hover:text-ink">{l.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="flex flex-col gap-3 text-sm">
+      <h2 class="font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink-3">{t.footer.contact}</h2>
+      <ul class="flex flex-col gap-2.5">
+        <li>
+          <a href={`mailto:${CONTACT.email}`} class="inline-flex min-h-6 items-center gap-2 break-all text-ink-2 transition-colors hover:text-ink">
+            <Icon name="mail" size={16} class="shrink-0" />{CONTACT.email}
+          </a>
+        </li>
+        <li>
+          <a href={CONTACT.bookingUrl} target="_blank" rel="noopener noreferrer" data-track-label="footer" class="inline-flex min-h-6 items-center gap-2 text-ink-2 transition-colors hover:text-ink">
+            <Icon name="calendar" size={16} />{t.footer.book}
+          </a>
+        </li>
+        {
+          CONTACT.whatsapp && (
+            <li>
+              <a href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener noreferrer" data-track-label="footer" class="inline-flex min-h-6 items-center gap-2 text-ink-2 transition-colors hover:text-ink">
+                <Icon name="whatsapp" size={16} />{t.footer.whatsapp}
+              </a>
+            </li>
+          )
+        }
+      </ul>
+      <ul class="-ml-2 mt-1 flex flex-wrap gap-0.5" aria-label={locale === "fr" ? "Profils" : "Profiles"}>
+        {
+          SOCIALS.map((s) => (
+            <li>
+              <a
+                href={s.url}
+                target="_blank"
+                rel="me noopener noreferrer"
+                data-track-label="footer"
+                class="inline-flex h-10 w-10 items-center justify-center rounded-md text-ink-3 transition-colors hover:bg-white hover:text-ink"
+              >
+                <Icon name={s.icon} size={18} />
+                <span class="sr-only">{s.name}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div class="border-t border-line">
+    <div class="wrap flex flex-col gap-3 py-6 text-xs text-ink-3 sm:flex-row sm:items-center sm:justify-between">
       <span>© {year} {SITE.name}. {t.footer.rights}</span>
-      <span>{t.footer.location}</span>
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <a href={localizePath("/privacy/", locale)} class="inline-flex min-h-6 items-center hover:text-ink">{t.footer.privacy}</a>
+        <button type="button" data-consent-open hidden class="inline-flex min-h-6 items-center hover:text-ink">{t.footer.cookies}</button>
+        <a href={locale === "en" ? "/fr/" : "/"} hreflang={locale === "en" ? "fr" : "en"} lang={locale === "en" ? "fr" : "en"} class="inline-flex min-h-6 items-center hover:text-ink">
+          {locale === "en" ? "Français" : "English"}
+        </a>
+      </div>
     </div>
   </div>
 </footer>

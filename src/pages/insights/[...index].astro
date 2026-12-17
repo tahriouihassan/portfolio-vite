@@ -1,0 +1,67 @@
+---
+/**
+ * /insights/: article index. Only built once at least one article is
+ * published (draft: false + publishedAt), so production never shows an
+ * empty section. In `npm run dev`, drafts are listed with a "Draft" label.
+ */
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import Icon from "../../components/Icon.astro";
+import CtaBand from "../../components/CtaBand.astro";
+import { publishedInsights, readingTime } from "../../lib/insights";
+import { webPageLd } from "../../lib/seo";
+
+export async function getStaticPaths() {
+  const posts = publishedInsights(await getCollection("insights"));
+  return posts.length > 0 ? [{ params: { index: undefined } }] : [];
+}
+
+const posts = publishedInsights(await getCollection("insights"));
+const path = "/insights/";
+const crumbs = [{ name: "Insights", href: path }];
+const title = "Insights: Notes on Laravel, Next.js, E-commerce and Technical Leadership";
+const description =
+  "Practical notes from leading a multi-brand e-commerce platform and building a SaaS: taking over applications, payments, performance and working with agencies and founders.";
+const date = (d?: Date) => (d ? d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "Draft");
+---
+
+<BaseLayout {title} {description} breadcrumbs={crumbs} alternate={null} jsonLd={[webPageLd({ path, name: title, description, type: "CollectionPage" })]}>
+  <section class="border-b border-line bg-surface">
+    <div class="wrap flex flex-col gap-6 pb-12 pt-8 sm:pt-10">
+      <Breadcrumbs items={crumbs} />
+      <p class="eyebrow mt-2">Insights</p>
+      <h1 class="max-w-3xl text-display-lg font-semibold text-ink">Notes from building and running production software</h1>
+      <p class="lead max-w-2xl">{description}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <ul class="flex flex-col border-b border-line">
+        {
+          posts.map((p) => (
+            <li class="border-t border-line">
+              <a href={`/insights/${p.slug}/`} class="group grid gap-3 py-8 md:grid-cols-[12rem_1fr_auto] md:gap-10">
+                <span class="flex flex-col gap-1 font-mono text-xs text-ink-3">
+                  <span>{p.data.category}</span>
+                  <span>
+                    {date(p.data.publishedAt)} · {readingTime(p.body)} min read
+                  </span>
+                  {p.data.draft && <span class="w-fit rounded bg-warning-soft px-1.5 py-0.5 text-warning">Draft</span>}
+                </span>
+                <span class="flex flex-col gap-2">
+                  <span class="text-xl font-semibold tracking-tight text-ink transition-colors group-hover:text-accent">{p.data.title}</span>
+                  <span class="max-w-2xl text-[0.9375rem] leading-relaxed text-ink-2">{p.data.description}</span>
+                </span>
+                <Icon name="arrow-right" size={18} class="hidden text-ink-3 transition-transform group-hover:translate-x-1 group-hover:text-accent md:block" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <CtaBand trackLabel="insights_index" />
+</BaseLayout>

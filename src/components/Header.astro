@@ -1,0 +1,197 @@
+---
+import Icon from "./Icon.astro";
+import Monogram from "./Monogram.astro";
+import { SITE, CONTACT, AVAILABILITY } from "../consts";
+import { getLocale, alternates, ui, localizePath } from "../i18n";
+
+interface Props {
+  /** Language-switch target when the page has a translation outside TRANSLATED. */
+  alternate?: { en: string; fr: string } | null;
+}
+
+const locale = getLocale(Astro.url);
+const t = ui[locale];
+const path = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const navItems = t.nav.map((i) => ({ ...i, href: localizePath(i.href, locale) }));
+const isActive = (href: string) => {
+  const h = href.replace(/\/+$/, "") || "/";
+  return path === h || path.startsWith(h + "/");
+};
+
+// Language switcher: this page's translation, or the other locale's home.
+const alt = Astro.props.alternate === undefined ? alternates(Astro.url.pathname) : Astro.props.alternate;
+const switchHref = locale === "en" ? alt?.fr ?? "/fr/" : alt?.en ?? "/";
+const homeHref = locale === "fr" ? "/fr/" : "/";
+const availability = locale === "fr" ? AVAILABILITY.fr[AVAILABILITY.status] : AVAILABILITY.short[AVAILABILITY.status];
+---
+
+<header
+  id="site-header"
+  class="sticky top-0 z-40 border-b border-transparent bg-white/85 backdrop-blur-md transition-[border-color,box-shadow] duration-200 supports-[backdrop-filter]:bg-white/75 [&.is-scrolled]:border-line [&.is-scrolled]:shadow-[0_1px_0_rgba(16,24,40,0.02)]"
+>
+  <div class="wrap flex h-16 items-center justify-between gap-3 sm:gap-4">
+    <a href={homeHref} class="group -ml-1 flex items-center gap-2.5 rounded-lg px-1 py-1" aria-label={`${SITE.name}, ${t.home}`}>
+      <Monogram />
+      <span class="whitespace-nowrap text-[0.9375rem] font-semibold tracking-tight text-ink" aria-hidden="true">{SITE.name}</span>
+    </a>
+
+    <nav aria-label={t.header.navLabel} class="hidden lg:block">
+      <ul class="flex items-center gap-1">
+        {
+          navItems.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={isActive(item.href) ? "page" : undefined}
+                class="relative rounded-md px-3 py-2 text-[0.9rem] text-ink-2 transition-colors hover:text-ink aria-[current=page]:font-medium aria-[current=page]:text-ink"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a
+        href={switchHref}
+        hreflang={locale === "en" ? "fr" : "en"}
+        lang={locale === "en" ? "fr" : "en"}
+        aria-label={`${t.langSwitch.label}, ${t.langSwitch.aria}`}
+        class="hidden h-9 items-center rounded-md px-2.5 font-mono text-xs font-medium text-ink-3 transition-colors hover:bg-surface hover:text-ink sm:inline-flex"
+      >
+        {t.langSwitch.label}
+      </a>
+      <a
+        href={CONTACT.bookingUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-track="book_call_click"
+        data-track-label="header"
+        class="btn btn-primary btn-sm hidden sm:inline-flex"
+      >
+        <Icon name="calendar" size={16} />
+        {t.header.book}
+        <span class="sr-only">{locale === "fr" ? " (nouvel onglet)" : " (opens in a new tab)"}</span>
+      </a>
+      <!-- Phones: keep the main action one tap away. Icon-only below 360px so the name still fits. -->
+      <a
+        href={CONTACT.bookingUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-track="book_call_click"
+        data-track-label="header_mobile"
+        class="btn btn-primary btn-sm min-h-10 sm:hidden max-[359px]:w-10 max-[359px]:px-0"
+      >
+        <Icon name="calendar" size={18} class="min-[360px]:hidden" />
+        <span class="max-[359px]:sr-only">{t.header.bookShort}</span>
+        <span class="sr-only">{locale === "fr" ? " (nouvel onglet)" : " (opens in a new tab)"}</span>
+      </a>
+      <button
+        type="button"
+        id="menu-toggle"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        class="inline-flex h-10 items-center justify-center gap-2 rounded-btn border border-line-strong bg-white px-3 text-sm font-medium text-ink transition-colors hover:bg-surface max-sm:w-10 max-sm:px-0 lg:hidden"
+      >
+        <Icon name="menu" size={18} class="menu-open" />
+        <Icon name="close" size={18} class="menu-close hidden" />
+        <span class="menu-label max-sm:sr-only">{t.header.menu}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile menu: hidden until the toggle opens it. -->
+  <div
+    id="mobile-menu"
+    hidden
+    class="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-line bg-white shadow-lift lg:hidden"
+  >
+    <nav aria-label={t.header.navLabel} class="wrap py-4">
+      <ul class="flex flex-col">
+        {
+          navItems.map((item) => (
+            <li class="border-b border-line last:border-0">
+              <a
+                href={item.href}
+                aria-current={isActive(item.href) ? "page" : undefined}
+                class="flex items-center justify-between py-3.5 text-lg font-medium text-ink aria-[current=page]:text-accent"
+              >
+                {item.label}
+                <Icon name="arrow-right" size={18} class="text-ink-3" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mt-5 grid gap-3 sm:grid-cols-2">
+        <a
+          href={CONTACT.bookingUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-track="book_call_click"
+          data-track-label="mobile_menu"
+          class="btn btn-primary btn-lg w-full"
+        >
+          <Icon name="calendar" size={18} />{t.header.book}
+        </a>
+        <a href={localizePath("/contact/", locale)} class="btn btn-secondary btn-lg w-full">
+          <Icon name="mail" size={18} />{t.header.message}
+        </a>
+      </div>
+      <div class="mt-5 flex items-center justify-between gap-4 pb-2 text-sm text-ink-3">
+        <span class="inline-flex items-center gap-2">
+          <span class="h-2 w-2 rounded-full bg-success-dot" aria-hidden="true"></span>
+          {availability}
+        </span>
+        <a href={switchHref} hreflang={locale === "en" ? "fr" : "en"} lang={locale === "en" ? "fr" : "en"} class="font-mono text-xs font-medium text-ink-2 underline underline-offset-4">
+          {locale === "en" ? "Français" : "English"}
+        </a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const header = document.getElementById("site-header");
+  const toggle = document.getElementById("menu-toggle");
+  const menu = document.getElementById("mobile-menu");
+
+  if (header && toggle && menu) {
+    const label = toggle.querySelector(".menu-label");
+    const openLabel = label?.textContent ?? "Menu";
+    const closeLabel = document.documentElement.lang === "fr" ? "Fermer" : "Close";
+
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute("aria-expanded", String(open));
+      menu.hidden = !open;
+      toggle.querySelector(".menu-open")?.classList.toggle("hidden", open);
+      toggle.querySelector(".menu-close")?.classList.toggle("hidden", !open);
+      if (label) label.textContent = open ? closeLabel : openLabel;
+      header.classList.toggle("is-scrolled", open || window.scrollY > 4);
+    };
+
+    toggle.addEventListener("click", () => setOpen(toggle.getAttribute("aria-expanded") !== "true"));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !menu.hidden) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    document.addEventListener("click", (e) => {
+      if (!menu.hidden && !header.contains(e.target as Node)) setOpen(false);
+    });
+    menu.addEventListener("click", (e) => {
+      if ((e.target as HTMLElement).closest("a")) setOpen(false);
+    });
+    window.matchMedia("(min-width: 1024px)").addEventListener("change", (e) => {
+      if (e.matches) setOpen(false);
+    });
+
+    // Hairline under the header once the page scrolls.
+    const onScroll = () => header.classList.toggle("is-scrolled", window.scrollY > 4 || !menu.hidden);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+</script>

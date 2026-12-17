@@ -1,58 +1,86 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import LinkBtn from "../components/LinkBtn.astro";
-import { SITE } from "../consts";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import { SITE, CONTACT, ANALYTICS } from "../consts";
 
-const updated = "October 24, 2026";
+const updated = "December 17, 2026";
+const crumbs = [{ name: "Privacy policy", href: "/privacy/" }];
+const cookieless = Boolean(ANALYTICS.plausibleDomain || ANALYTICS.umamiWebsiteId);
 ---
 
-<BaseLayout
-  title="Privacy policy"
-  description="How this site handles your data: what is collected, why, and your rights."
->
-  <article class="flex flex-col gap-8">
-    <section class="flex flex-col gap-3">
-      <h1 class="font-theme_bold text-3xl text-head_text sm:text-4xl slg:text-5xl">
-        Privacy policy<span class="text-link_text_hover">.</span>
-      </h1>
-      <p class="text-sm text-p_text">Last updated: {updated}</p>
-    </section>
+<BaseLayout title="Privacy policy" description="How this site handles your data: what is collected, why, and your rights." breadcrumbs={crumbs}>
+  <section class="border-b border-line bg-surface">
+    <div class="wrap flex flex-col gap-5 pb-12 pt-8 sm:pt-10">
+      <Breadcrumbs items={crumbs} />
+      <h1 class="mt-2 text-display-lg font-semibold text-ink">Privacy policy</h1>
+      <p class="text-sm text-ink-3">Last updated: {updated}</p>
+    </div>
+  </section>
 
-    <div class="text-content max-w-3xl text-sm leading-relaxed slg:text-base">
+  <div class="wrap section-tight">
+    <div class="prose-body max-w-[42rem]">
       <p>
-        This is the personal portfolio of {SITE.name}. I keep data collection to the minimum needed
-        to run the site and answer your messages. This page explains what is collected and why.
+        This is the personal website of {SITE.name}. I keep data collection to what's needed to run the site and answer
+        your messages. This page explains what is collected, why, and what you can do about it.
       </p>
 
-      <h2 class="font-theme_bold text-xl text-head_text">Contact form</h2>
+      <h2>Contact form</h2>
       <p>
-        When you submit the contact form, your name, email address, the type of enquiry and your message are delivered to my
-        inbox through <LinkBtn link="https://web3forms.com">Web3Forms</LinkBtn>, a form-delivery
-        service. I use this information only to reply to you. It is not added to any mailing list
-        and never sold or shared.
+        When you send the contact form, the fields you fill in (name, email, message, and optionally your company, the type
+        of work, a budget range and a start date) are delivered to my inbox by <a href="https://web3forms.com" class="link">Web3Forms</a>, a
+        form-delivery service. The message also includes the page you came from and, if you arrived through a campaign
+        link, its source (for example <code>utm_source=linkedin</code>). That tells me which page or message prompted you
+        to write.
+      </p>
+      <p>I use this only to reply to you. It isn't added to a mailing list, and it's never sold or shared.</p>
+
+      <h2>Analytics</h2>
+      <p>
+        If you allow it in the cookie banner, the site loads Google Analytics to show me which pages are visited and which
+        links are used. Google Analytics sets cookies and processes your IP address. It doesn't load at all if you decline
+        or ignore the banner. Advertising features and Google signals are turned off.
+      </p>
+      <p>
+        Analytics never receive the contents of the contact form, your name or your email address: only events such as
+        "a form was sent" or "the booking link was clicked".
+      </p>
+      {
+        cookieless && (
+          <p>
+            The site also uses a cookieless, privacy-friendly analytics tool that counts page views without storing
+            personal data or tracking you across sites.
+          </p>
+        )
+      }
+      <p>
+        You can change your choice at any time with the "Cookie settings" link at the bottom of every page, or by clearing
+        this site's data in your browser.
       </p>
 
-      <h2 class="font-theme_bold text-xl text-head_text">Analytics</h2>
+      <h2>Data stored in your browser</h2>
+      <ul>
+        <li>Your analytics choice, so the banner doesn't come back on every page.</li>
+        <li>
+          Campaign details (such as <code>utm_source</code>) and the page you first landed on, kept for your browsing session
+          so they can be attached to a message you send.
+        </li>
+        <li>A short-lived record of messages you've sent, so the same message isn't sent twice by accident.</li>
+      </ul>
+      <p>None of this leaves your browser unless you send the contact form.</p>
+
+      <h2>Third-party services</h2>
       <p>
-        The site uses Google Analytics to understand which pages are visited. Google Analytics sets
-        cookies and processes your IP address; you can opt out with the
-        <LinkBtn link="https://tools.google.com/dlpage/gaoptout">Google Analytics opt-out add-on</LinkBtn>
-        or by blocking cookies in your browser. No analytics data is used for advertising.
+        Booking a call happens on Calendly. Booking links carry the campaign details above and the page you clicked
+        from, so I can see which page led to a call; nothing else about you is added. Links to LinkedIn, GitHub, Upwork, WhatsApp and similar services take you to
+        those platforms, and their own privacy policies apply there. Fonts and images are served from this site, not from
+        third parties.
       </p>
 
-      <h2 class="font-theme_bold text-xl text-head_text">Third-party links</h2>
+      <h2>Your rights</h2>
       <p>
-        Booking a call happens on Calendly, and links to GitHub, Upwork, LinkedIn, WhatsApp and
-        similar services take you to those platforms. Each has its own privacy policy that applies
-        once you are there.
-      </p>
-
-      <h2 class="font-theme_bold text-xl text-head_text">Your rights</h2>
-      <p>
-        You can ask me at any time to access, correct or delete any personal data I hold about you
-        (in practice: your emails and form submissions). Write to
-        <LinkBtn link={`mailto:${SITE.email}`}>{SITE.email}</LinkBtn> and I'll take care of it.
+        You can ask me at any time to access, correct or delete personal data I hold about you (in practice: your emails and
+        form submissions). Write to <a href={`mailto:${CONTACT.email}`} class="link">{CONTACT.email}</a> and I'll take care of it.
       </p>
     </div>
-  </article>
+  </div>
 </BaseLayout>

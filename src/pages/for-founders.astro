@@ -1,0 +1,192 @@
+---
+/**
+ * /for-founders/: SaaS founders (technical or not). Copy lives in
+ * src/data/landing/founders.ts; the assessment offer in data/engagements.ts.
+ */
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import Button from "../components/Button.astro";
+import Icon from "../components/Icon.astro";
+import AvailabilityBadge from "../components/AvailabilityBadge.astro";
+import SectionHeader from "../components/SectionHeader.astro";
+import ProjectImage from "../components/ProjectImage.astro";
+import FaqList from "../components/FaqList.astro";
+import RelatedLinks from "../components/RelatedLinks.astro";
+import InlineCta from "../components/InlineCta.astro";
+import ReviewsBlock from "../components/ReviewsBlock.astro";
+import CtaBand from "../components/CtaBand.astro";
+import { FOUNDERS as F } from "../data/landing/founders";
+import { ASSESSMENT } from "../data/engagements";
+import { PRICING, publicPrice, priceLine } from "../data/pricing";
+import { CONTACT } from "../consts";
+import { faqLd, serviceLd, webPageLd } from "../lib/seo";
+
+const path = "/for-founders/";
+const contactHref = "/contact/?service=technical-assessment";
+const crumbs = [{ name: "For SaaS founders", href: path }];
+const tracefox = (await getCollection("projects")).find((p) => p.slug === "tracefox");
+const price = publicPrice(ASSESSMENT.price);
+
+const jsonLd = [
+  webPageLd({ path, name: F.seo.title, description: F.seo.description }),
+  serviceLd({
+    name: "Technical assessment for SaaS founders",
+    description: F.seo.description,
+    path,
+    serviceType: "Software technical assessment",
+    audience: "SaaS founders",
+    price: PRICING[ASSESSMENT.price].public ? PRICING[ASSESSMENT.price].from : null,
+  }),
+  faqLd(F.faq),
+];
+---
+
+<BaseLayout title={F.seo.title} description={F.seo.description} breadcrumbs={crumbs} jsonLd={jsonLd} alternate={null} pageEvent="founder_page_view" image="/og/for-founders.png">
+  <!-- Hero -->
+  <section class="border-b border-line bg-surface">
+    <div class="wrap grid gap-12 pb-16 pt-8 sm:pt-10 lg:grid-cols-12 lg:gap-14 lg:pb-20">
+      <div class="flex flex-col gap-7 lg:col-span-7">
+        <Breadcrumbs items={crumbs} />
+        <p class="eyebrow mt-2">{F.hero.eyebrow}</p>
+        <h1 class="text-display-xl font-semibold text-ink">{F.hero.h1}</h1>
+        <p class="lead max-w-2xl">{F.hero.lead}</p>
+        <div class="flex flex-wrap gap-3">
+          <Button href="#assessment" size="lg" arrow>{F.hero.primary}</Button>
+          <Button href={CONTACT.bookingUrl} variant="secondary" size="lg" icon="calendar" track="book_call_click" trackLabel="founders_hero">{F.hero.secondary}</Button>
+        </div>
+        <AvailabilityBadge />
+      </div>
+      {
+        tracefox && (
+          <a href="/projects/tracefox/" class="group flex flex-col gap-3 self-end lg:col-span-5" data-track="case_study_click" data-track-label="founders_hero">
+            <div class="rounded-[18px] border border-line bg-white p-2 shadow-shot transition-shadow group-hover:shadow-lift">
+              <ProjectImage image={tracefox.data.image} title="Tracefox" alt={tracefox.data.imageAlt} class="aspect-[16/10] border-0" position="object-left-top" eager sizes="(max-width: 1024px) 100vw, 460px" />
+            </div>
+            <span class="flex items-center justify-between gap-3 px-1 text-sm">
+              <span><span class="font-semibold text-ink">Tracefox</span> <span class="text-ink-3">· my own SaaS, built and run solo</span></span>
+              <Icon name="arrow-right" size={16} class="text-accent transition-transform group-hover:translate-x-1" />
+            </span>
+          </a>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- Who it's for -->
+  <section class="section" aria-labelledby="audience">
+    <div class="wrap flex flex-col gap-12">
+      <SectionHeader id="audience" eyebrow={F.audience.eyebrow} title={F.audience.heading} />
+      <ul class="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3" data-reveal>
+        {
+          F.audience.items.map((a) => (
+            <li class="flex flex-col gap-1.5 border-t border-line py-5">
+              <h3 class="font-semibold text-ink">{a.title}</h3>
+              <p class="text-[0.9375rem] leading-relaxed text-ink-2">{a.body}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <InlineCta heading={F.audience.cta.heading} body={F.audience.cta.body} href={contactHref} label={F.audience.cta.label} trackLabel="founders_audience" />
+    </div>
+  </section>
+
+  <!-- How I can help -->
+  <section class="section border-t border-line bg-surface" aria-labelledby="help">
+    <div class="wrap flex flex-col gap-12">
+      <SectionHeader id="help" eyebrow={F.help.eyebrow} title={F.help.heading} />
+      <div class="grid gap-5 lg:grid-cols-3" data-reveal>
+        {
+          F.help.groups.map((g, gi) => (
+            <div class="card flex flex-col gap-1 p-6">
+              <span class="font-mono text-xs text-ink-3">{String(gi + 1).padStart(2, "0")}</span>
+              <h3 class="mb-2 text-lg font-semibold tracking-tight text-ink">{g.title}</h3>
+              <ul class="flex flex-col divide-y divide-line">
+                {g.items.map((item) => (
+                  <li class="py-3.5">
+                    <span class="font-medium text-ink">{item.title}</span>
+                    <p class="mt-0.5 text-sm leading-relaxed text-ink-2">{item.body}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Tracefox proof -->
+  <section class="bg-night text-night-text" aria-labelledby="built">
+    <div class="wrap flex flex-col gap-12 py-16 sm:py-20 lg:py-24">
+      <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <SectionHeader id="built" eyebrow={F.tracefox.eyebrow} title={F.tracefox.heading} lead={F.tracefox.lead} inverse />
+        <Button href="/projects/tracefox/" variant="inverse" arrow class="shrink-0">{F.tracefox.cta}</Button>
+      </div>
+      <ul class="grid gap-px overflow-hidden rounded-card border border-night-line bg-night-line sm:grid-cols-2 lg:grid-cols-3" data-reveal>
+        {
+          F.tracefox.items.map((item) => (
+            <li class="flex flex-col gap-1.5 bg-night-2 p-6">
+              <h3 class="font-semibold !text-white">{item.title}</h3>
+              <p class="text-[0.9375rem] leading-relaxed">{item.body}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Assessment offer -->
+  <section id="assessment" class="section" aria-labelledby="assessment-title">
+    <div class="wrap grid gap-10 lg:grid-cols-12 lg:gap-14">
+      <div class="flex flex-col gap-6 lg:col-span-5">
+        <SectionHeader id="assessment-title" eyebrow={F.assessment.eyebrow} title={F.assessment.heading} lead={F.assessment.lead} />
+        <div class="flex flex-col gap-1 border-t border-line pt-5">
+          <span class="font-mono text-xs uppercase tracking-[0.08em] text-ink-3">{ASSESSMENT.name}</span>
+          <span class="text-lg font-semibold text-ink">{price ?? priceLine(ASSESSMENT.price)}</span>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <Button href={contactHref} size="lg" arrow>{F.assessment.cta}</Button>
+        </div>
+      </div>
+      <div class="flex flex-col gap-6 lg:col-span-7" data-reveal>
+        <div class="card flex flex-col gap-5 p-6 sm:p-8">
+          <h3 class="text-lg font-semibold text-ink">{F.assessment.receivesHeading}</h3>
+          <ul class="checklist flex flex-col gap-3 text-[0.98rem] leading-relaxed text-ink-2">
+            {ASSESSMENT.receives.map((r) => <li>{r}</li>)}
+          </ul>
+        </div>
+        <div class="rounded-card border border-dashed border-line-strong p-6 sm:p-8">
+          <h3 class="mb-4 text-lg font-semibold text-ink">{F.assessment.scopeHeading}</h3>
+          <ul class="dashlist flex flex-col gap-2.5 text-[0.9375rem] leading-relaxed text-ink-2">
+            {ASSESSMENT.scope.map((r) => <li>{r}</li>)}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reviews -->
+  <ReviewsBlock ids={["1-upwork-portfolio"]} tone="surface" />
+
+  <!-- FAQ -->
+  <section class="section border-t border-line" aria-labelledby="faq">
+    <div class="wrap grid gap-8 lg:grid-cols-12 lg:gap-14">
+      <div class="flex flex-col gap-4 lg:col-span-4">
+        <p class="eyebrow">FAQ</p>
+        <h2 id="faq" class="text-display-md font-semibold text-ink">Questions founders ask</h2>
+      </div>
+      <FaqList items={F.faq} class="lg:col-span-8" />
+    </div>
+  </section>
+
+  <section class="section-tight border-t border-line bg-surface">
+    <div class="wrap">
+      <RelatedLinks slugs={["fractional-technical-lead", "laravel-rescue", "nextjs-developer"]} heading="Related services" />
+    </div>
+  </section>
+
+  <div class="pt-16 sm:pt-20 lg:pt-24">
+    <CtaBand heading={F.closing.heading} sub={F.closing.body} service="founders" trackLabel="founders_cta" />
+  </div>
+</BaseLayout>

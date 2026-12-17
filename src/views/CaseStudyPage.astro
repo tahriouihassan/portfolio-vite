@@ -1,12 +1,21 @@
 ---
+/**
+ * Case study template (EN + FR). The body is the project's Markdown/MDX;
+ * everything around it (facts, summary, related services) comes from the
+ * frontmatter, so every case study keeps the same structure.
+ */
 import type { CollectionEntry } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
 import ProjectImage from "../components/ProjectImage.astro";
 import StageBadge from "../components/StageBadge.astro";
-import CtaSection from "../components/CtaSection.astro";
+import RelatedLinks from "../components/RelatedLinks.astro";
+import CtaBand from "../components/CtaBand.astro";
 import Icon from "../components/Icon.astro";
-import { SITE } from "../consts";
+import Button from "../components/Button.astro";
+import { CONTACT } from "../consts";
 import { getLocale, ui, localizePath, resolveProject } from "../i18n";
+import { abs, PERSON_ID } from "../lib/seo";
 
 export interface Neighbor {
   slug: string;
@@ -32,19 +41,27 @@ const { Content, headings } = await entry.render();
 // "On this page" navigation is built from the article's own h2s.
 const toc = headings.filter((h) => h.depth === 2);
 
-const seoTitle = locale === "fr" && fr ? fr.data.seoTitle : data.seoTitle ?? data.title;
+const seoTitle = locale === "fr" && fr ? fr.data.seoTitle : (data.seoTitle ?? data.title);
 const description = locale === "fr" && fr ? fr.data.description : data.description;
-const imageAlt = (locale === "fr" ? data.fr?.imageAlt : undefined) ?? data.imageAlt;
 const domain = data.link ? new URL(data.link).hostname.replace(/^www\./, "") : null;
-const pathFor = (s: string) => localizePath(`/projects/${s}`, locale);
+const pathFor = (s: string) => localizePath(`/projects/${s}/`, locale);
 const alternate = fr ? { en: `/projects/${slug}/`, fr: `/fr/projects/${slug}/` } : null;
+const fill = data.imageStyle === "fill";
+// The case study's first related service preselects the contact form.
+const asideContactHref = localizePath("/contact/", locale) + (data.relatedServices[0] ? `?service=${data.relatedServices[0]}` : "");
 
-const meta = [
+const crumbs = [
+  { name: t.nav[0].label, href: localizePath("/projects/", locale) },
+  { name: data.title, href: pathFor(slug) },
+];
+
+const facts = [
   { label: c.role, value: p.role },
   { label: c.period, value: p.year },
   { label: c.client, value: data.client },
   { label: c.scope, value: p.scope },
 ].filter((m) => m.value);
+
 const glance = p.glance
   ? [
       { label: c.glance.problem, body: p.glance.problem },
@@ -53,148 +70,144 @@ const glance = p.glance
     ]
   : [];
 
-const home = locale === "fr" ? "Accueil" : "Home";
-const pageUrl = new URL(pathFor(slug), SITE.url).href;
-const ld = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: home, item: new URL(localizePath("/", locale), SITE.url).href },
-        { "@type": "ListItem", position: 2, name: t.nav[0].label, item: new URL(localizePath("/projects", locale), SITE.url).href },
-        { "@type": "ListItem", position: 3, name: data.title, item: pageUrl },
-      ],
+const pageUrl = abs(pathFor(slug));
+const jsonLd = [
+  {
+    "@type": "Article",
+    "@id": `${pageUrl}#article`,
+    headline: seoTitle,
+    description,
+    inLanguage: locale,
+    url: pageUrl,
+    mainEntityOfPage: pageUrl,
+    author: { "@id": PERSON_ID },
+    publisher: { "@id": PERSON_ID },
+    ...(data.image ? { image: abs(data.image.src) } : {}),
+    about: {
+      "@type": "CreativeWork",
+      name: data.title,
+      ...(data.link ? { url: data.link } : {}),
+      keywords: data.tech.join(", "),
     },
-    {
-      "@type": "Article",
-      headline: seoTitle,
-      description,
-      inLanguage: locale,
-      url: pageUrl,
-      author: { "@id": `${SITE.url}/#person` },
-      ...(data.image ? { image: new URL(data.image.src, SITE.url).href } : {}),
-    },
-  ],
-};
+  },
+];
 ---
 
 <BaseLayout
   title={seoTitle}
   description={description}
-  image={data.image?.src}
-  imageAlt={imageAlt}
-  article={true}
+  image={`/og/${slug}.png`}
+  imageAlt={p.imageAlt ?? data.title}
+  article
   alternate={alternate}
+  breadcrumbs={crumbs}
+  jsonLd={jsonLd}
+  pageEvent="case_study_view"
+  pageLabel={slug}
 >
-  <script slot="head" type="application/ld+json" set:html={JSON.stringify(ld)} />
-  <article class="flex flex-col gap-10 slg:gap-12">
-    <nav aria-label="Breadcrumb" class="text-sm">
-      <a href={localizePath("/projects", locale)} class="inline-flex w-fit items-center gap-1 text-p_text transition-colors hover:text-head_text">
-        <Icon name="arrow-right" size={16} class="rotate-180" />
-        {c.back}
-      </a>
-    </nav>
-
-    <header class="flex max-w-4xl flex-col gap-5">
-      <div class="flex flex-wrap items-center gap-3">
-        <h1 class="font-theme_bold text-3xl tracking-tight text-head_text sm:text-4xl slg:text-5xl">{data.title}</h1>
-        <StageBadge stage={data.stage} />
-      </div>
-      {p.outcome && <p class="text-lg leading-relaxed text-action_text slg:text-xl">{p.outcome}</p>}
-    </header>
-
-    {
-      glance.length > 0 && (
-        <section
-          class="grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-border_sm bg-border_sm md:grid-cols-3"
-          aria-label={c.facts}
-        >
-          {glance.map((g) => (
-            <div class="flex flex-col gap-2 bg-item_back p-5 slg:p-6">
-              <h2 class="kicker">{g.label}</h2>
-              <p class="text-sm leading-relaxed text-action_text slg:text-base">{g.body}</p>
+  <article>
+    <!-- Header -->
+    <header class="border-b border-line bg-surface">
+      <div class="wrap flex flex-col gap-10 pb-12 pt-8 sm:pt-10 lg:pb-16">
+        <Breadcrumbs items={crumbs} />
+        <div class="grid gap-10 lg:grid-cols-12 lg:gap-14">
+          <div class="flex flex-col gap-6 lg:col-span-7">
+            <div class="flex flex-wrap items-center gap-3">
+              {p.relationship && <span class="eyebrow">{p.relationship}</span>}
+              <StageBadge stage={data.stage} />
             </div>
-          ))}
-        </section>
-      )
-    }
-
-    {
-      data.image && (
-        <ProjectImage
-          image={data.image}
-          title={data.title}
-          alt={imageAlt}
-          class="aspect-video"
-          eager
-          sizes="(max-width: 1152px) 100vw, 1056px"
-        />
-      )
-    }
-
-    <div class="grid grid-cols-1 gap-10 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-16">
-      <!-- Facts + on-page navigation; sticky beside the text on desktop. -->
-      <aside class="flex flex-col gap-8 lg:sticky lg:top-28 lg:self-start" aria-label={c.facts}>
-        <div class="flex flex-col gap-4 rounded-lg border border-border_sm bg-item_back p-5">
-          <dl class="flex flex-col gap-3">
-            {meta.map((m) => (
-              <div class="flex flex-col gap-0.5">
-                <dt class="font-theme text-[11px] uppercase tracking-wider text-p_text">{m.label}</dt>
-                <dd class="text-sm text-head_text">{m.value}</dd>
-              </div>
-            ))}
-            <div class="flex flex-col gap-0.5">
-              <dt class="font-theme text-[11px] uppercase tracking-wider text-p_text">{c.status}</dt>
-              <dd><StageBadge stage={data.stage} /></dd>
-            </div>
-          </dl>
-          {
-            data.tech.length > 0 && (
-              <div class="flex flex-col gap-2 border-t border-border_sm pt-4">
-                <span class="font-theme text-[11px] uppercase tracking-wider text-p_text">{c.stack}</span>
-                <ul class="flex flex-wrap gap-1.5" aria-label={c.stack}>
-                  {data.tech.map((x) => (
-                    <li class="chip">{x}</li>
-                  ))}
-                </ul>
-              </div>
-            )
-          }
-          {
-            (data.link || data.repo) && (
-              <div class="flex flex-col gap-2 border-t border-border_sm pt-4">
-                {data.link && (
+            <h1 class="text-display-lg font-semibold text-ink">{data.title}</h1>
+            {p.outcome && <p class="lead max-w-2xl">{p.outcome}</p>}
+            {
+              data.link && domain && (
+                <div class="flex flex-wrap gap-3">
                   <a
                     href={data.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    data-event="project_site_click"
-                    data-event-label={slug}
-                    class="inline-flex items-center gap-1.5 font-theme_bold text-sm text-link_text_hover underline-offset-4 hover:underline"
+                    data-project={slug}
+                    class="btn btn-secondary"
                   >
                     {`${t.visit} ${domain}`}
                     <Icon name="arrow-up-right" size={16} />
+                    <span class="sr-only">{locale === "fr" ? "(nouvel onglet)" : "(opens in a new tab)"}</span>
                   </a>
-                )}
-                {data.repo && (
-                  <a href={data.repo} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm hover:text-head_text">
-                    <Icon name="github" size={16} />{c.source}
-                  </a>
-                )}
-              </div>
-            )
-          }
+                </div>
+              )
+            }
+          </div>
+          <dl class="grid content-start gap-x-8 gap-y-5 self-end border-t border-line pt-6 sm:grid-cols-2 lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+            {
+              facts.map((m) => (
+                <div class="flex flex-col gap-1">
+                  <dt class="font-mono text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-ink-3">{m.label}</dt>
+                  <dd class="text-[0.9375rem] leading-snug text-ink">{m.value}</dd>
+                </div>
+              ))
+            }
+            {
+              p.team && (
+                <div class="flex flex-col gap-1 sm:col-span-2">
+                  <dt class="font-mono text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-ink-3">{c.team}</dt>
+                  <dd class="text-[0.9375rem] leading-snug text-ink">{p.team}</dd>
+                </div>
+              )
+            }
+          </dl>
         </div>
+      </div>
+    </header>
 
+    <!-- Visual + summary -->
+    <div class="wrap flex flex-col gap-8 pt-10 sm:pt-12">
+      {
+        data.image && (
+          <div class:list={["overflow-hidden rounded-[20px] border border-line", fill ? "bg-[#1F6FE5]" : "bg-surface p-3 sm:p-8 lg:p-12"]}>
+            <ProjectImage
+              image={data.image}
+              title={data.title}
+              alt={p.imageAlt}
+              class={fill ? "aspect-[16/10] rounded-none border-0 sm:aspect-[16/8]" : "shadow-shot"}
+              position={fill ? "object-center" : "object-top"}
+              eager
+              sizes="(max-width: 1248px) 100vw, 1200px"
+              widths={[640, 960, 1200, 1600]}
+            />
+          </div>
+        )
+      }
+
+      {
+        glance.length > 0 && (
+          <section class="grid gap-px overflow-hidden rounded-card border border-line bg-line md:grid-cols-3" aria-label={c.facts}>
+            {glance.map((g, i) => (
+              <div class="flex flex-col gap-2 bg-white p-6">
+                <h2 class="flex items-center gap-2 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-ink-3">
+                  <span class="text-accent">{String(i + 1).padStart(2, "0")}</span>
+                  {g.label}
+                </h2>
+                <p class="text-[0.9375rem] leading-relaxed text-ink-2">{g.body}</p>
+              </div>
+            ))}
+          </section>
+        )
+      }
+    </div>
+
+    <!-- Body -->
+    <div class="wrap grid gap-10 py-14 sm:py-16 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-16 lg:py-20">
+      <aside class="flex flex-col gap-8 lg:sticky lg:top-24 lg:self-start">
         {
           toc.length > 2 && (
-            <nav class="hidden flex-col gap-2 lg:flex" aria-label={c.onThisPage}>
-              <span class="font-theme text-[11px] uppercase tracking-wider text-p_text">{c.onThisPage}</span>
-              <ul class="flex flex-col gap-1 border-l border-border_sm">
+            <nav class="hidden flex-col gap-3 lg:flex" aria-label={c.onThisPage}>
+              <span class="font-mono text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-ink-3">{c.onThisPage}</span>
+              <ul class="flex flex-col border-l border-line">
                 {toc.map((h) => (
                   <li>
-                    <a href={`#${h.slug}`} class="-ml-px block border-l border-transparent py-1 pl-3 text-sm text-p_text transition-colors hover:border-link_text_hover hover:text-head_text">
+                    <a
+                      href={`#${h.slug}`}
+                      class="-ml-px block border-l border-transparent py-1.5 pl-3.5 text-sm text-ink-3 transition-colors hover:border-accent hover:text-ink"
+                    >
                       {h.text}
                     </a>
                   </li>
@@ -203,40 +216,84 @@ const ld = {
             </nav>
           )
         }
+        <!-- Stays in view while reading (desktop); the closing band covers mobile. -->
+        <div class="hidden flex-col gap-3 rounded-card border border-line bg-surface p-5 lg:flex">
+          <p class="font-semibold leading-snug text-ink">{c.aside.heading}</p>
+          <p class="text-sm leading-relaxed text-ink-2">{c.aside.body}</p>
+          <Button href={CONTACT.bookingUrl} size="sm" icon="calendar" track="book_call_click" trackLabel={`case_aside_${slug}`} class="mt-1 w-full">
+            {t.header.book}
+          </Button>
+          <a href={asideContactHref} class="arrow-link min-h-6 text-sm" data-track="inline_cta_click" data-track-label={`case_aside_${slug}`}>
+            {c.aside.message}
+            <Icon name="arrow-right" size={15} class="arrow" />
+          </a>
+        </div>
+        {
+          data.tech.length > 0 && (
+            <div class="flex flex-col gap-3">
+              <span class="font-mono text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-ink-3">{c.stack}</span>
+              <ul class="flex flex-wrap gap-1.5" aria-label={c.stack}>
+                {data.tech.map((x) => (
+                  <li class="tag">{x}</li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+        {
+          data.repo && (
+            <a href={data.repo} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm text-ink-2 hover:text-ink">
+              <Icon name="github" size={16} />
+              {c.source}
+            </a>
+          )
+        }
       </aside>
 
-      <div class="case-study-body min-w-0 max-w-[44rem]">
+      <div class="prose-body min-w-0 max-w-[42rem]">
         <Content />
       </div>
     </div>
-
-    {
-      (prev || next) && (
-        <nav class="grid grid-cols-1 gap-4 sm:grid-cols-2" aria-label={locale === "fr" ? "Autres études de cas" : "More case studies"}>
-          {prev ? (
-            <a href={pathFor(prev.slug)} class="group flex flex-col gap-1 rounded-lg border border-border_sm bg-item_back p-5 transition-colors hover:bg-item_hover_back">
-              <span class="inline-flex items-center gap-1 font-theme text-xs text-p_text">
-                <Icon name="arrow-right" size={14} class="rotate-180 transition-transform group-hover:-translate-x-1" />
-                {c.prev}
-              </span>
-              <span class="font-theme_bold text-lg text-head_text">{prev.title}</span>
-            </a>
-          ) : (
-            <span class="hidden sm:block" />
-          )}
-          {next && (
-            <a href={pathFor(next.slug)} class="group flex flex-col items-end gap-1 rounded-lg border border-border_sm bg-item_back p-5 text-right transition-colors hover:bg-item_hover_back">
-              <span class="inline-flex items-center gap-1 font-theme text-xs text-p_text">
-                {c.next}
-                <Icon name="arrow-right" size={14} class="transition-transform group-hover:translate-x-1" />
-              </span>
-              <span class="font-theme_bold text-lg text-head_text">{next.title}</span>
-            </a>
-          )}
-        </nav>
-      )
-    }
-
-    <CtaSection heading={c.ctaHeading} sub={c.ctaSub} />
   </article>
+
+  {
+    data.relatedServices.length > 0 && (
+      <section class="section-tight border-t border-line bg-surface">
+        <div class="wrap">
+          <RelatedLinks slugs={data.relatedServices} heading={c.related} />
+        </div>
+      </section>
+    )
+  }
+
+  {
+    (prev || next) && (
+      <nav class="wrap grid gap-4 py-12 sm:grid-cols-2 sm:py-16" aria-label={c.more}>
+        {prev ? (
+          <a href={pathFor(prev.slug)} class="card-link group flex flex-col gap-1 p-5">
+            <span class="inline-flex items-center gap-1.5 text-sm text-ink-3">
+              <Icon name="arrow-left" size={14} class="transition-transform group-hover:-translate-x-0.5" />
+              {c.prev}
+            </span>
+            <span class="text-lg font-semibold tracking-tight text-ink">{prev.title}</span>
+          </a>
+        ) : (
+          <span class="hidden sm:block" />
+        )}
+        {next && (
+          <a href={pathFor(next.slug)} class="card-link group flex flex-col items-end gap-1 p-5 text-right">
+            <span class="inline-flex items-center gap-1.5 text-sm text-ink-3">
+              {c.next}
+              <Icon name="arrow-right" size={14} class="transition-transform group-hover:translate-x-0.5" />
+            </span>
+            <span class="text-lg font-semibold tracking-tight text-ink">{next.title}</span>
+          </a>
+        )}
+      </nav>
+    )
+  }
+
+  <div class:list={[!(prev || next) && "pt-16"]}>
+    <CtaBand heading={c.ctaHeading} sub={c.ctaSub} trackLabel={`case_study:${slug}`} />
+  </div>
 </BaseLayout>

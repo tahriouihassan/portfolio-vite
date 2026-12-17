@@ -1,0 +1,57 @@
+---
+/**
+ * Verbatim client reviews from src/content/testimonials/, for landing and
+ * service pages. Pick the reviews that match the page with `ids` (file names
+ * without .yaml). No Review/AggregateRating markup: these are self-selected
+ * reviews, and Google doesn't allow them as rich results on your own site.
+ */
+import { getCollection } from "astro:content";
+import TestimonialCard from "./TestimonialCard.astro";
+import SectionHeader from "./SectionHeader.astro";
+import { social } from "../consts";
+import { ui } from "../i18n";
+
+interface Props {
+  /** Testimonial ids, in display order. Omit for every featured review. */
+  ids?: string[];
+  /** "single": heading beside one review. "grid": heading above a row of cards. */
+  variant?: "single" | "grid";
+  heading?: string;
+  /** Section background. */
+  tone?: "white" | "surface";
+  /** Top border; turn off when the section above already ends with one. */
+  border?: boolean;
+}
+const { ids, variant = ids?.length === 1 ? "single" : "grid", heading, tone = "white", border = true } = Astro.props;
+const t = ui.en.reviews;
+const upwork = social("upwork");
+
+const all = await getCollection("testimonials");
+const reviews = ids
+  ? ids.map((id) => all.find((r) => r.id === id)).filter((r): r is (typeof all)[number] => Boolean(r))
+  : all.filter((r) => r.data.featured).sort((a, b) => a.data.order - b.data.order);
+const title = heading ?? t.heading;
+const headingId = `reviews-${reviews.map((r) => r.id).join("-").slice(0, 40)}`;
+---
+
+{
+  reviews.length > 0 && (
+    <section class:list={["section", border && "border-t border-line", tone === "surface" && "bg-surface"]} aria-labelledby={headingId}>
+      <div class:list={["wrap", variant === "single" ? "grid gap-10 lg:grid-cols-12 lg:gap-14" : "flex flex-col gap-10"]}>
+        <div class:list={[variant === "single" && "lg:col-span-4"]}>
+          <SectionHeader id={headingId} eyebrow={t.eyebrow} title={title}>
+            <p class="text-[0.9375rem] leading-relaxed text-ink-2">
+              {t.subBefore}{" "}
+              <a href={upwork.url} target="_blank" rel="noopener noreferrer" class="link">{t.subLink}</a>{t.subAfter}
+            </p>
+          </SectionHeader>
+        </div>
+        <div class:list={[variant === "single" ? "lg:col-span-8" : "grid gap-5 lg:grid-cols-3"]} data-reveal>
+          {reviews.map((r) => (
+            <TestimonialCard {...r.data} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}

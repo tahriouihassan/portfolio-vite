@@ -10,17 +10,28 @@
     "postbuild": "node -e \"require('fs').copyFileSync('dist/sitemap-0.xml','dist/sitemap-pages.xml')\"",
     "preview": "astro preview",
     "astro": "astro",
-    "resume:pdf": "npm run build && node scripts/resume-pdf.mjs"
+    "resume:pdf": "npm run build && node scripts/resume-pdf.mjs",
+    "check": "astro check",
+    "og": "npm run build && node scripts/og-images.mjs",
+    "icons": "node scripts/icons.mjs"
   },
   "dependencies": {
+    "@astrojs/mdx": "^3.1.9",
     "@astrojs/sitemap": "3.2.1",
     "@astrojs/tailwind": "^5.1.4",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
     "astro": "^4.16.18",
     "sharp": "^0.33.5",
     "tailwindcss": "^3.4.17"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.4",
     "autoprefixer": "^10.5.3",
-    "playwright-core": "1.56.1"
+    "playwright-core": "1.56.1",
+    "typescript": "^5.6.3"
+  },
+  "overrides": {
+    "@astrojs/language-server": "2.15.4"
   }
 }

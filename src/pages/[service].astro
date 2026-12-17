@@ -1,0 +1,11 @@
+---
+/** Dedicated service pages: /laravel-developer/, /laravel-rescue/, … (see src/data/services/). */
+import ServiceLandingPage from "../views/ServiceLandingPage.astro";
+import { SERVICE_PAGES } from "../data/services";
+
+export function getStaticPaths() {
+  return SERVICE_PAGES.map((service) => ({ params: { service: service.slug }, props: { service } }));
+}
+---
+
+<ServiceLandingPage {...Astro.props} />
